@@ -49,7 +49,7 @@ const SearchForm = ({ onSearch, isLoading }: SearchFormProps) => {
               </label>
               <Input
                 id="location"
-                placeholder="e.g. King William's Town, Cape Town"
+                placeholder="e.g. Cape Town"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
                 className="h-12"

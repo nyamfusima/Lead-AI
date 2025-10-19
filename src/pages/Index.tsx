@@ -96,9 +96,9 @@ const Index = () => {
             <Button
               onClick={() => setPricingOpen(true)}
               variant="outline"
-              className="gap-2"
+              className="gap-2 bg-blue-600/5 "
             >
-              <DollarSign className="h-4 w-4" />
+              <div className="h-4 w-4" />
               View Pricing Plans
             </Button>
           </div>
@@ -110,7 +110,7 @@ const Index = () => {
       {leads.length > 0 && (
         <div className="container mx-auto max-w-6xl px-4 mb-12 text-center">
           <Button onClick={() => setPricingOpen(true)} size="lg" className="gap-2">
-            <DollarSign className="h-5 w-5" />
+            <div className="h-5 w-5" />
             Buy Full List & Unlock More Leads
           </Button>
         </div>
