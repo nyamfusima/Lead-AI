@@ -11,7 +11,7 @@ Tech Stack:
 - Frontend: React 18 + TypeScript + Vite
 - Styling: Tailwind CSS + shadcn/ui components
 - Animations: Framer Motion
-- Backend: Lovable Cloud Edge Functions (Deno/TypeScript)
+- Backend: FastAPI (Python) — TypeScript edge functions were removed/migrated
 - Database: PostgreSQL with Row Level Security (RLS)
 - Authentication: Google OAuth via Supabase Auth
 - APIs: Google Places API (Text Search + Place Details)
