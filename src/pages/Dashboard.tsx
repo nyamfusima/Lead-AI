@@ -6,9 +6,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card } from "@/components/ui/card";
 import SearchForm from "@/components/SearchForm";
 import { Lead } from "@/components/ResultsTable";
+import ZapierExportModal from "@/components/ZapierExportModal";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
-import { LogOut, Save, Trash2 } from "lucide-react";
+import { LogOut, Save, Trash2, FileSpreadsheet } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -38,6 +39,7 @@ const Dashboard = () => {
   const [savedLeads, setSavedLeads] = useState<SavedLead[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isLoadingLeads, setIsLoadingLeads] = useState(true);
+  const [showExportModal, setShowExportModal] = useState(false);
 
   useEffect(() => {
     // Demo mode - set a mock user for demo purposes
@@ -179,7 +181,18 @@ const Dashboard = () => {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ duration: 0.3 }}
+                  className="space-y-4"
                 >
+                  <div className="flex justify-end">
+                    <Button
+                      onClick={() => setShowExportModal(true)}
+                      variant="outline"
+                      className="gap-2"
+                    >
+                      <FileSpreadsheet className="h-4 w-4" />
+                      Export to Google Sheets
+                    </Button>
+                  </div>
                   <Card className="overflow-hidden">
                     <Table>
                       <TableHeader>
@@ -294,6 +307,12 @@ const Dashboard = () => {
           </Tabs>
         </motion.div>
       </main>
+
+      <ZapierExportModal
+        open={showExportModal}
+        onOpenChange={setShowExportModal}
+        leads={searchResults}
+      />
     </div>
   );
 };
