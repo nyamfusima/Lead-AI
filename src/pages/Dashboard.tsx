@@ -40,41 +40,11 @@ const Dashboard = () => {
   const [isLoadingLeads, setIsLoadingLeads] = useState(true);
 
   useEffect(() => {
-    // Check authentication
-    const checkAuth = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      
-      if (!session) {
-        navigate("/login");
-        return;
-      }
-
-      setUser(session.user);
-      
-      // Fetch profile
-      const { data: profileData } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', session.user.id)
-        .single();
-      
-      setProfile(profileData);
-      
-      // Fetch saved leads
-      await fetchSavedLeads();
-    };
-
-    checkAuth();
-
-    // Listen for auth changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === 'SIGNED_OUT' || !session) {
-        navigate("/login");
-      }
-    });
-
-    return () => subscription.unsubscribe();
-  }, [navigate]);
+    // Demo mode - set a mock user for demo purposes
+    setUser({ id: 'demo-user', email: 'demo@example.com' });
+    setProfile({ full_name: 'Demo User' });
+    setIsLoadingLeads(false);
+  }, []);
 
   const fetchSavedLeads = async () => {
     setIsLoadingLeads(true);
@@ -96,8 +66,7 @@ const Dashboard = () => {
     setIsLoadingLeads(false);
   };
 
-  const handleLogout = async () => {
-    await supabase.auth.signOut();
+  const handleLogout = () => {
     navigate("/");
   };
 
@@ -105,15 +74,12 @@ const Dashboard = () => {
     setIsLoading(true);
     
     try {
-      const { data: { session } } = await supabase.auth.getSession();
-      
       const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/search?industry=${encodeURIComponent(industry)}&location=${encodeURIComponent(location)}`;
       
       const res = await fetch(url, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${session?.access_token}`,
         },
       });
       
@@ -149,62 +115,19 @@ const Dashboard = () => {
   };
 
   const handleSaveLead = async (lead: Lead) => {
-    try {
-      const { error } = await supabase
-        .from('leads')
-        .insert({
-          user_id: user?.id,
-          business_name: lead.name,
-          phone: lead.phone,
-          email: '',
-          website: '',
-          address: lead.address,
-          has_website: lead.hasWebsite,
-        });
-
-      if (error) {
-        console.error('Error saving lead:', error);
-        toast({
-          title: "Error",
-          description: "Failed to save lead",
-          variant: "destructive",
-        });
-      } else {
-        toast({
-          title: "Lead Saved",
-          description: "Lead has been added to your list",
-        });
-        await fetchSavedLeads();
-      }
-    } catch (error) {
-      console.error('Error saving lead:', error);
-    }
+    // Demo mode - just show a toast
+    toast({
+      title: "Demo Mode",
+      description: "Lead saving is disabled in demo mode",
+    });
   };
 
   const handleDeleteLead = async (id: string) => {
-    try {
-      const { error } = await supabase
-        .from('leads')
-        .delete()
-        .eq('id', id);
-
-      if (error) {
-        console.error('Error deleting lead:', error);
-        toast({
-          title: "Error",
-          description: "Failed to delete lead",
-          variant: "destructive",
-        });
-      } else {
-        toast({
-          title: "Lead Deleted",
-          description: "Lead has been removed from your list",
-        });
-        await fetchSavedLeads();
-      }
-    } catch (error) {
-      console.error('Error deleting lead:', error);
-    }
+    // Demo mode - just show a toast
+    toast({
+      title: "Demo Mode",
+      description: "Lead deletion is disabled in demo mode",
+    });
   };
 
   const firstName = profile?.full_name?.split(' ')[0] || user?.email?.split('@')[0] || 'there';
