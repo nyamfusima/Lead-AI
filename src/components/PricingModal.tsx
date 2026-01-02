@@ -21,7 +21,7 @@ const plans = [
     features: ["50 leads per month", "Basic search filters", "CSV export", "Email support"],
   },
   {
-    name: "Pro",
+    name: "Proo",
     price: "R499",
     popular: true,
     features: [
