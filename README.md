@@ -1,73 +1,164 @@
-# Welcome to your Lovable project
+# Webwise LeadFinder
 
-## Project info
+A professional SaaS application that helps freelancers and agencies find local businesses without websites — turning them into potential clients.
 
-**URL**: https://lovable.dev/projects/de237073-3ce8-4974-bbed-edbb6c82cf75
+![Webwise LeadFinder](https://img.shields.io/badge/Status-Demo-blue)
 
-## How can I edit this code?
+## Overview
 
-There are several ways of editing your application.
+Webwise LeadFinder uses Google Places API to search for local businesses by industry and location, identifying which ones lack a website presence. This enables web developers, digital agencies, and freelancers to find and pitch services to businesses that need online presence.
 
-**Use Lovable**
+## Tech Stack
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/de237073-3ce8-4974-bbed-edbb6c82cf75) and start prompting.
+### Frontend
+- **React 18** + **TypeScript** — Modern component-based UI
+- **Vite** — Fast build tooling and HMR
+- **Tailwind CSS** — Utility-first styling
+- **shadcn/ui** — Beautiful, accessible UI components
+- **Framer Motion** — Smooth animations and transitions
+- **React Router** — Client-side routing
+- **React Query** — Server state management
 
-Changes made via Lovable will be committed automatically to this repo.
+### Backend (Lovable Cloud)
+- **Edge Functions** — TypeScript/Deno serverless functions
+- **PostgreSQL** — Relational database with Row Level Security
+- **Google OAuth** — Secure authentication
+- **Google Places API** — Business search and details
 
-**Use your preferred IDE**
+## Features
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+### 🔍 Business Search
+- Search by industry and location
+- Real-time results from Google Places API
+- Website status detection (has/doesn't have website)
+- Phone numbers and addresses included
+- Up to 20 results per search
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+### 📊 Dashboard
+- Personalized welcome message
+- Search directly from dashboard
+- Save leads to personal list
+- View and manage saved leads
+- Export results to CSV
 
-Follow these steps:
+### 🔐 Authentication
+- Google OAuth sign-in
+- Secure JWT-based sessions
+- Protected routes and API endpoints
+- User profile with avatar
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+### 💳 Pricing Tiers
+- **Starter** — R299/month (100 leads)
+- **Pro** — R499/month (500 leads)
+- **Agency** — R999/month (Unlimited leads)
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+## Project Structure
 
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+```
+├── src/
+│   ├── components/       # Reusable UI components
+│   │   ├── ui/           # shadcn/ui components
+│   │   ├── Hero.tsx      # Landing page hero section
+│   │   ├── Navbar.tsx    # Navigation bar
+│   │   ├── SearchForm.tsx
+│   │   ├── ResultsTable.tsx
+│   │   └── PricingModal.tsx
+│   ├── pages/            # Route pages
+│   │   ├── Index.tsx     # Landing page
+│   │   ├── Login.tsx     # Authentication
+│   │   └── Dashboard.tsx # Main app dashboard
+│   ├── hooks/            # Custom React hooks
+│   ├── lib/              # Utility functions
+│   └── integrations/     # Supabase client
+├── supabase/
+│   ├── functions/        # Edge functions
+│   │   └── search/       # Business search API
+│   └── config.toml       # Supabase configuration
+└── public/               # Static assets
 ```
 
-**Edit a file directly in GitHub**
+## Database Schema
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+### profiles
+| Column     | Type      | Description           |
+|------------|-----------|----------------------|
+| id         | UUID      | User ID (from auth)  |
+| email      | TEXT      | User email           |
+| full_name  | TEXT      | Display name         |
+| avatar_url | TEXT      | Profile picture URL  |
+| created_at | TIMESTAMP | Account creation     |
 
-**Use GitHub Codespaces**
+### leads
+| Column        | Type    | Description              |
+|---------------|---------|--------------------------|
+| id            | UUID    | Lead ID                  |
+| user_id       | UUID    | Owner's user ID          |
+| business_name | TEXT    | Business name            |
+| phone         | TEXT    | Contact phone            |
+| address       | TEXT    | Business address         |
+| website       | TEXT    | Website URL (if exists)  |
+| has_website   | BOOLEAN | Website status           |
+| created_at    | TIMESTAMP | When lead was saved    |
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## API Endpoints
 
-## What technologies are used for this project?
+### GET /functions/v1/search
+Search for businesses by industry and location.
 
-This project is built with:
+**Query Parameters:**
+- `industry` — Business type (e.g., "plumber", "restaurant")
+- `location` — Geographic area (e.g., "Cape Town")
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+**Response:**
+```json
+{
+  "count": 15,
+  "results": [
+    {
+      "name": "Business Name",
+      "phone": "+27 123 456 789",
+      "address": "123 Main St, City",
+      "hasWebsite": false
+    }
+  ]
+}
+```
 
-## How can I deploy this project?
+## Local Development
 
-Simply open [Lovable](https://lovable.dev/projects/de237073-3ce8-4974-bbed-edbb6c82cf75) and click on Share -> Publish.
+```bash
+# Install dependencies
+npm install
 
-## Can I connect a custom domain to my Lovable project?
+# Start development server
+npm run dev
 
-Yes, you can!
+# Build for production
+npm run build
+```
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+## Environment Variables
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+Environment variables are automatically managed by Lovable Cloud:
+- `VITE_SUPABASE_URL` — Backend API URL
+- `VITE_SUPABASE_PUBLISHABLE_KEY` — Public API key
+- `GOOGLE_PLACES_API_KEY` — Server-side only
+
+## Security
+
+- Row Level Security (RLS) on all database tables
+- Users can only access their own data
+- JWT verification on protected endpoints
+- Secure secret management
+- CORS configured for web access
+
+## Demo Mode
+
+The application currently runs in demo mode for testing purposes:
+- Authentication is bypassed
+- Lead save/delete operations show demo toasts
+- Search functionality works with real Google Places API
+
+## License
+
+© 2024 Webwise Africa. All rights reserved.

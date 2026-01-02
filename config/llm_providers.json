@@ -1,0 +1,12 @@
+{
+  "providers": {
+    "anthropic": {
+      "claude_haiku_4_5": {
+        "enabled": true,
+        "clients": "all",
+        "env_var_required": "ANTHROPIC_API_KEY",
+        "notes": "Enable Claude Haiku 4.5 for all clients. Set ANTHROPIC_API_KEY in deployment secrets."
+      }
+    }
+  }
+}

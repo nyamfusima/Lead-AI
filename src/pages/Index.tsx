@@ -8,29 +8,7 @@ import PricingModal from "@/components/PricingModal";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { DollarSign } from "lucide-react";
-
-// Mock data generator
-const generateMockLeads = (industry: string, location: string): Lead[] => {
-  const businesses = [
-    "Quick Fix", "Premium", "Elite", "Professional", "Local", "Expert", "Quality", "Best",
-  ];
-  const types = {
-    plumber: "Plumbing Services",
-    salon: "Beauty Salon",
-    electrician: "Electrical Services",
-    restaurant: "Restaurant",
-    cafe: "Coffee Shop",
-  };
-
-  const businessType = types[industry.toLowerCase() as keyof typeof types] || industry;
-
-  return Array.from({ length: 8 }, (_, i) => ({
-    name: `${businesses[i % businesses.length]} ${businessType}`,
-    address: `${100 + i * 15} Main Street, ${location}, ${5600 + i}`,
-    phone: `043 ${Math.floor(Math.random() * 900 + 100)} ${Math.floor(Math.random() * 9000 + 1000)}`,
-    hasWebsite: Math.random() > 0.6,
-  }));
-};
+import { supabase } from "@/integrations/supabase/client";
 
 const Index = () => {
   const [leads, setLeads] = useState<Lead[]>([]);
@@ -41,17 +19,71 @@ const Index = () => {
   const handleSearch = async (industry: string, location: string) => {
     setIsLoading(true);
     
-    // Simulate API call
-    setTimeout(() => {
-      const mockLeads = generateMockLeads(industry, location);
-      setLeads(mockLeads);
-      setIsLoading(false);
+    try {
+      console.log('Calling search API with:', { industry, location });
+      
+      const { data, error } = await supabase.functions.invoke('search', {
+        body: {},
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      }).then(async (response) => {
+        // Construct URL with query parameters
+        const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/search?industry=${encodeURIComponent(industry)}&location=${encodeURIComponent(location)}`;
+        
+        const res = await fetch(url, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        });
+        
+        if (!res.ok) {
+          throw new Error(`HTTP error! status: ${res.status}`);
+        }
+        
+        const data = await res.json();
+        return { data, error: null };
+      });
+
+      if (error) {
+        console.error('Error fetching leads:', error);
+        toast({
+          title: "Search Failed",
+          description: "Unable to fetch businesses. Please try again.",
+          variant: "destructive",
+        });
+        setIsLoading(false);
+        return;
+      }
+
+      console.log('Search results:', data);
+
+      // Transform API response to match Lead interface
+      const transformedLeads: Lead[] = data.results.map((business: any) => ({
+        name: business.name,
+        address: business.address,
+        phone: business.phone,
+        hasWebsite: business.has_website,
+      }));
+
+      setLeads(transformedLeads);
       
       toast({
         title: "Search Complete",
-        description: `Found ${mockLeads.length} businesses in ${location}`,
+        description: `Found ${data.count} businesses in ${location}`,
       });
-    }, 1500);
+    } catch (error) {
+      console.error('Error during search:', error);
+      toast({
+        title: "Search Failed",
+        description: "Unable to fetch businesses. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleExportCSV = () => {

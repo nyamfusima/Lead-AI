@@ -1,0 +1,31 @@
+import os
+import logging
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from .routers import search as search_router
+from .routers import webhooks as webhooks_router
+
+logging.basicConfig(level=logging.INFO)
+
+app = FastAPI(title="Leads AI - Backend (FastAPI)")
+
+# CORS - allow frontend origin(s)
+FRONTEND_ORIGINS = os.environ.get("FRONTEND_ORIGINS", "http://localhost:5173").split(",")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=FRONTEND_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Include routers
+app.include_router(search_router.router)
+app.include_router(webhooks_router.router)
+
+
+@app.get("/")
+async def root():
+    return {"status": "ok", "service": "leads-ai-backend"}
