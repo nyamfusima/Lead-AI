@@ -19,9 +19,9 @@ Webwise LeadFinder uses Google Places API to search for local businesses by indu
 - **React Router** — Client-side routing
 - **React Query** — Server state management
 
-### Backend (Lovable Cloud)
-- **Edge Functions** — TypeScript/Deno serverless functions
-- **PostgreSQL** — Relational database with Row Level Security
+### Backend
+- **Supabase** — PostgreSQL database with Row Level Security
+- **Edge Functions** — TypeScript serverless functions
 - **Google OAuth** — Secure authentication
 - **Google Places API** — Business search and details
 
@@ -139,7 +139,7 @@ npm run build
 
 ## Environment Variables
 
-Environment variables are automatically managed by Lovable Cloud:
+Environment variables are managed through your `.env` file:
 - `VITE_SUPABASE_URL` — Backend API URL
 - `VITE_SUPABASE_PUBLISHABLE_KEY` — Public API key
 - `GOOGLE_PLACES_API_KEY` — Server-side only
