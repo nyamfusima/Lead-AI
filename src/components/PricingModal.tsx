@@ -34,7 +34,7 @@ const plans = [
   },
   {
     name: "Agency",
-    price: "R999",
+    price: "R1000",
     features: [
       "Unlimited leads",
       "All Pro features",
