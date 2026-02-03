@@ -5,7 +5,7 @@ import logging
 
 logger = logging.getLogger("google_places")
 
-API_KEY = os.environ.get("AIzaSyBZ27Ah8VmIrw5fwMaD6Ok_mgaK6HX4swc")
+API_KEY = os.environ.get("GOOGLE_PLACES_API_KEY")
 TEXTSEARCH_URL = "https://maps.googleapis.com/maps/api/place/textsearch/json"
 DETAILS_URL = "https://maps.googleapis.com/maps/api/place/details/json"
 
