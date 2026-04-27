@@ -13,7 +13,7 @@ const Navbar = () => {
           <span className="text-xl font-bold text-foreground">Leads AI</span>
         </div>
         <Button onClick={() => navigate('/login')} variant="outline">
-          Login / Sign Up
+          Login or Sign Up
         </Button>
       </div>
     </nav>
