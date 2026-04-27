@@ -7,8 +7,19 @@ import ResultsTable, { Lead } from "@/components/ResultsTable";
 import PricingModal from "@/components/PricingModal";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { DollarSign } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+
+interface SearchBusiness {
+  name: string;
+  address: string;
+  phone: string;
+  has_website: boolean;
+}
+
+interface SearchResponse {
+  count: number;
+  results: SearchBusiness[];
+}
 
 const Index = () => {
   const [leads, setLeads] = useState<Lead[]>([]);
@@ -61,7 +72,9 @@ const Index = () => {
       console.log('Search results:', data);
 
       // Transform API response to match Lead interface
-      const transformedLeads: Lead[] = data.results.map((business: any) => ({
+      const searchData = data as SearchResponse;
+
+      const transformedLeads: Lead[] = searchData.results.map((business) => ({
         name: business.name,
         address: business.address,
         phone: business.phone,
@@ -72,7 +85,7 @@ const Index = () => {
       
       toast({
         title: "Search Complete",
-        description: `Found ${data.count} businesses in ${location}`,
+        description: `Found ${searchData.count} businesses in ${location}`,
       });
     } catch (error) {
       console.error('Error during search:', error);

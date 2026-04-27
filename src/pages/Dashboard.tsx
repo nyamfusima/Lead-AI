@@ -30,11 +30,32 @@ interface SavedLead {
   created_at: string;
 }
 
+interface DemoUser {
+  id: string;
+  email: string;
+}
+
+interface DemoProfile {
+  full_name: string | null;
+}
+
+interface SearchBusiness {
+  name: string;
+  address: string;
+  phone: string;
+  has_website: boolean;
+}
+
+interface SearchResponse {
+  count: number;
+  results: SearchBusiness[];
+}
+
 const Dashboard = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const [user, setUser] = useState<any>(null);
-  const [profile, setProfile] = useState<any>(null);
+  const [user, setUser] = useState<DemoUser | null>(null);
+  const [profile, setProfile] = useState<DemoProfile | null>(null);
   const [searchResults, setSearchResults] = useState<Lead[]>([]);
   const [savedLeads, setSavedLeads] = useState<SavedLead[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -89,9 +110,9 @@ const Dashboard = () => {
         throw new Error(`HTTP error! status: ${res.status}`);
       }
       
-      const data = await res.json();
+      const data = (await res.json()) as SearchResponse;
       
-      const transformedLeads: Lead[] = data.results.map((business: any) => ({
+      const transformedLeads: Lead[] = data.results.map((business) => ({
         name: business.name,
         address: business.address,
         phone: business.phone,
