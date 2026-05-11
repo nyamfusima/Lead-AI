@@ -30,7 +30,7 @@ async def place_details(place_id: str) -> Dict[str, Any]:
     if not API_KEY:
         raise RuntimeError("GOOGLE_PLACES_API_KEY environment variable is not set")
 
-    params = {"place_id": place_id, "fields": "name,formatted_phone_number,formatted_address,website", "key": API_KEY}
+    params = {"place_id": place_id, "fields": "name,formatted_phone_number,formatted_address,website,rating,user_ratings_total", "key": API_KEY}
 
     async with httpx.AsyncClient(timeout=15.0) as client:
         resp = await client.get(DETAILS_URL, params=params)
@@ -58,7 +58,9 @@ async def search_businesses(industry: str, location: str, limit: int = 20) -> Li
             "phone": details.get("formatted_phone_number"),
             "address": details.get("formatted_address") or r.get("formatted_address"),
             "website": details.get("website"),
-            "has_website": bool(details.get("website"))
+            "has_website": bool(details.get("website")),
+            "rating": details.get("rating") or r.get("rating"),
+            "review_count": details.get("user_ratings_total") or r.get("user_ratings_total"),
         }
         businesses.append(business)
 

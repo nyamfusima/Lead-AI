@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/table";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Download, Globe, PhoneCall } from "lucide-react";
+import { Download, Globe, PhoneCall, Star, ExternalLink, Mail } from "lucide-react";
 import { motion } from "framer-motion";
 
 export interface Lead {
@@ -17,11 +17,34 @@ export interface Lead {
   address: string;
   phone: string;
   hasWebsite: boolean;
+  website?: string | null;
+  email?: string | null;
+  rating?: number | null;
+  reviewCount?: number | null;
 }
 
 interface ResultsTableProps {
   leads: Lead[];
   onExportCSV: () => void;
+}
+
+function StarRating({ rating, reviewCount }: { rating?: number | null; reviewCount?: number | null }) {
+  if (!rating) return <span className="text-xs text-muted-foreground">—</span>;
+
+  const color =
+    rating >= 4.5 ? "text-green-500" :
+    rating >= 4.0 ? "text-amber-500" :
+    "text-muted-foreground";
+
+  return (
+    <div className="flex items-center gap-1">
+      <Star className={`h-3.5 w-3.5 fill-current ${color}`} />
+      <span className={`text-sm font-semibold ${color}`}>{rating.toFixed(1)}</span>
+      {reviewCount != null && (
+        <span className="text-xs text-muted-foreground">({reviewCount.toLocaleString()})</span>
+      )}
+    </div>
+  );
 }
 
 function OpportunityBadge({ hasWebsite }: { hasWebsite: boolean }) {
@@ -73,12 +96,17 @@ const ResultsTable = ({ leads, onExportCSV }: ResultsTableProps) => {
           <TableHeader>
             <TableRow className="bg-muted/40 hover:bg-muted/40">
               <TableHead className="font-semibold">Business</TableHead>
-              <TableHead className="font-semibold">Address</TableHead>
               <TableHead className="font-semibold">
-                <span className="flex items-center gap-1.5">
-                  <PhoneCall className="h-3.5 w-3.5" />
-                  Phone
-                </span>
+                <span className="flex items-center gap-1.5"><PhoneCall className="h-3.5 w-3.5" />Phone</span>
+              </TableHead>
+              <TableHead className="font-semibold">
+                <span className="flex items-center gap-1.5"><Mail className="h-3.5 w-3.5" />Email</span>
+              </TableHead>
+              <TableHead className="font-semibold">
+                <span className="flex items-center gap-1.5"><Globe className="h-3.5 w-3.5" />Website</span>
+              </TableHead>
+              <TableHead className="font-semibold">
+                <span className="flex items-center gap-1.5"><Star className="h-3.5 w-3.5" />Rating</span>
               </TableHead>
               <TableHead className="font-semibold">Opportunity</TableHead>
             </TableRow>
@@ -92,21 +120,50 @@ const ResultsTable = ({ leads, onExportCSV }: ResultsTableProps) => {
                 transition={{ duration: 0.25, delay: index * 0.05 }}
                 className="border-b hover:bg-muted/30 transition-colors"
               >
-                <TableCell className="font-medium py-3.5">{lead.name}</TableCell>
-                <TableCell className="text-sm text-muted-foreground py-3.5 max-w-[220px] truncate">
-                  {lead.address || "—"}
+                <TableCell className="font-medium py-3.5">
+                  <div>
+                    <p>{lead.name}</p>
+                    {lead.address && (
+                      <p className="text-xs text-muted-foreground truncate max-w-[180px]">{lead.address}</p>
+                    )}
+                  </div>
                 </TableCell>
                 <TableCell className="text-sm py-3.5">
                   {lead.phone ? (
-                    <a
-                      href={`tel:${lead.phone}`}
-                      className="hover:text-primary transition-colors"
-                    >
+                    <a href={`tel:${lead.phone}`} className="hover:text-primary transition-colors">
                       {lead.phone}
                     </a>
                   ) : (
                     <span className="text-muted-foreground">—</span>
                   )}
+                </TableCell>
+                <TableCell className="text-sm py-3.5">
+                  {lead.email ? (
+                    <a href={`mailto:${lead.email}`} className="hover:text-primary transition-colors flex items-center gap-1">
+                      <Mail className="h-3 w-3 shrink-0" />
+                      {lead.email}
+                    </a>
+                  ) : (
+                    <span className="text-muted-foreground text-xs">Not available</span>
+                  )}
+                </TableCell>
+                <TableCell className="text-sm py-3.5">
+                  {lead.website ? (
+                    <a
+                      href={lead.website}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-1 text-primary hover:underline max-w-[160px] truncate"
+                    >
+                      <ExternalLink className="h-3 w-3 shrink-0" />
+                      {lead.website.replace(/^https?:\/\/(www\.)?/, "")}
+                    </a>
+                  ) : (
+                    <span className="text-muted-foreground text-xs">No website</span>
+                  )}
+                </TableCell>
+                <TableCell className="py-3.5">
+                  <StarRating rating={lead.rating} reviewCount={lead.reviewCount} />
                 </TableCell>
                 <TableCell className="py-3.5">
                   <OpportunityBadge hasWebsite={lead.hasWebsite} />

@@ -15,7 +15,11 @@ interface SearchBusiness {
   business_name: string;
   address: string | null;
   phone: string | null;
+  website: string | null;
+  email: string | null;
   has_website: boolean;
+  rating?: number | null;
+  review_count?: number | null;
 }
 
 interface SearchResponse {
@@ -53,7 +57,11 @@ const Index = () => {
         name: business.business_name,
         address: business.address ?? "",
         phone: business.phone ?? "",
+        website: business.website ?? null,
+        email: business.email ?? null,
         hasWebsite: business.has_website,
+        rating: business.rating ?? null,
+        reviewCount: business.review_count ?? null,
       }));
 
       setLeads(transformedLeads);
@@ -76,11 +84,15 @@ const Index = () => {
 
   const handleExportCSV = () => {
     const csv = [
-      ["Business Name", "Address", "Phone", "Has Website"],
+      ["Business Name", "Phone", "Email", "Website", "Address", "Rating", "Reviews", "Has Website"],
       ...leads.map((lead) => [
         lead.name,
-        lead.address,
         lead.phone,
+        lead.email ?? "",
+        lead.website ?? "",
+        lead.address,
+        lead.rating ?? "",
+        lead.reviewCount ?? "",
         lead.hasWebsite ? "Yes" : "No",
       ]),
     ]

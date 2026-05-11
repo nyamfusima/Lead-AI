@@ -17,7 +17,10 @@ class Business(BaseModel):
     phone: Optional[str] = None
     address: Optional[str] = None
     website: Optional[str] = None
+    email: Optional[str] = None
     has_website: bool = False
+    rating: Optional[float] = None
+    review_count: Optional[int] = None
 
 
 class SearchResponse(BaseModel):
@@ -31,6 +34,8 @@ class Lead(BaseModel):
     address: Optional[str] = None
     website: Optional[str] = None
     has_website: Optional[bool] = None
+    rating: Optional[float] = None
+    review_count: Optional[int] = None
 
 
 class WebhookResponse(BaseModel):

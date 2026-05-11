@@ -30,6 +30,9 @@ import {
   PhoneCall,
   LayoutDashboard,
   ExternalLink,
+  Star,
+  ExternalLink,
+  Mail,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -47,7 +50,11 @@ interface SearchBusiness {
   business_name: string;
   address: string | null;
   phone: string | null;
+  website: string | null;
+  email: string | null;
   has_website: boolean;
+  rating?: number | null;
+  review_count?: number | null;
 }
 
 interface SearchResponse {
@@ -64,6 +71,23 @@ const navItems: { id: NavTab; label: string; icon: React.ElementType }[] = [
   { id: "search", label: "Search Leads", icon: Search },
   { id: "saved", label: "Saved Leads", icon: Bookmark },
 ];
+
+function StarRating({ rating, reviewCount }: { rating?: number | null; reviewCount?: number | null }) {
+  if (!rating) return <span className="text-xs text-muted-foreground">—</span>;
+  const color =
+    rating >= 4.5 ? "text-green-500" :
+    rating >= 4.0 ? "text-amber-500" :
+    "text-muted-foreground";
+  return (
+    <div className="flex items-center gap-1">
+      <Star className={`h-3.5 w-3.5 fill-current ${color}`} />
+      <span className={`text-sm font-semibold ${color}`}>{rating.toFixed(1)}</span>
+      {reviewCount != null && (
+        <span className="text-xs text-muted-foreground">({reviewCount.toLocaleString()})</span>
+      )}
+    </div>
+  );
+}
 
 function Sidebar({
   active,
@@ -208,7 +232,11 @@ const Dashboard = () => {
         name: b.business_name,
         address: b.address ?? "",
         phone: b.phone ?? "",
+        website: b.website ?? null,
+        email: b.email ?? null,
         hasWebsite: b.has_website,
+        rating: b.rating ?? null,
+        reviewCount: b.review_count ?? null,
       }));
 
       setSearchResults(leads);
@@ -257,9 +285,10 @@ const Dashboard = () => {
 
   const handleExportCSV = () => {
     const rows = [
-      ["Business Name", "Phone", "Address", "Has Website", "Industry", "Location", "Saved At"],
+      ["Business Name", "Phone", "Email", "Website", "Address", "Rating", "Reviews", "Has Website", "Industry", "Location", "Saved At"],
       ...savedLeads.map((l) => [
-        l.name, l.phone, l.address,
+        l.name, l.phone, l.email ?? "", l.website ?? "", l.address,
+        l.rating ?? "", l.reviewCount ?? "",
         l.hasWebsite ? "Yes" : "No",
         l.industry ?? "", l.location ?? "",
         new Date(l.savedAt).toLocaleDateString(),
@@ -400,7 +429,15 @@ const Dashboard = () => {
                   <TableHead className="font-semibold">
                     <span className="flex items-center gap-1.5"><PhoneCall className="h-3.5 w-3.5" />Phone</span>
                   </TableHead>
-                  <TableHead className="font-semibold">Address</TableHead>
+                  <TableHead className="font-semibold">
+                    <span className="flex items-center gap-1.5"><Mail className="h-3.5 w-3.5" />Email</span>
+                  </TableHead>
+                  <TableHead className="font-semibold">
+                    <span className="flex items-center gap-1.5"><Globe className="h-3.5 w-3.5" />Website</span>
+                  </TableHead>
+                  <TableHead className="font-semibold">
+                    <span className="flex items-center gap-1.5"><Star className="h-3.5 w-3.5" />Rating</span>
+                  </TableHead>
                   <TableHead className="font-semibold">Opportunity</TableHead>
                   <TableHead />
                 </TableRow>
@@ -420,8 +457,24 @@ const Dashboard = () => {
                         <a href={`tel:${lead.phone}`} className="hover:text-primary">{lead.phone}</a>
                       ) : "—"}
                     </TableCell>
-                    <TableCell className="text-sm text-muted-foreground py-3 max-w-[180px] truncate">
-                      {lead.address || "—"}
+                    <TableCell className="text-sm py-3">
+                      {lead.email ? (
+                        <a href={`mailto:${lead.email}`} className="hover:text-primary flex items-center gap-1 text-xs">
+                          <Mail className="h-3 w-3 shrink-0" />{lead.email}
+                        </a>
+                      ) : <span className="text-muted-foreground text-xs">—</span>}
+                    </TableCell>
+                    <TableCell className="text-sm py-3">
+                      {lead.website ? (
+                        <a href={lead.website} target="_blank" rel="noopener noreferrer"
+                          className="flex items-center gap-1 text-primary hover:underline text-xs max-w-[140px] truncate">
+                          <ExternalLink className="h-3 w-3 shrink-0" />
+                          {lead.website.replace(/^https?:\/\/(www\.)?/, "")}
+                        </a>
+                      ) : <span className="text-muted-foreground text-xs">No website</span>}
+                    </TableCell>
+                    <TableCell className="py-3">
+                      <StarRating rating={lead.rating} reviewCount={lead.reviewCount} />
                     </TableCell>
                     <TableCell className="py-3">
                       {lead.hasWebsite ? (
@@ -508,7 +561,15 @@ const Dashboard = () => {
                 <TableHead className="font-semibold">
                   <span className="flex items-center gap-1.5"><PhoneCall className="h-3.5 w-3.5" />Phone</span>
                 </TableHead>
-                <TableHead className="font-semibold">Location</TableHead>
+                <TableHead className="font-semibold">
+                  <span className="flex items-center gap-1.5"><Mail className="h-3.5 w-3.5" />Email</span>
+                </TableHead>
+                <TableHead className="font-semibold">
+                  <span className="flex items-center gap-1.5"><Globe className="h-3.5 w-3.5" />Website</span>
+                </TableHead>
+                <TableHead className="font-semibold">
+                  <span className="flex items-center gap-1.5"><Star className="h-3.5 w-3.5" />Rating</span>
+                </TableHead>
                 <TableHead className="font-semibold">Opportunity</TableHead>
                 <TableHead className="font-semibold">Saved</TableHead>
                 <TableHead />
@@ -536,8 +597,24 @@ const Dashboard = () => {
                       <a href={`tel:${lead.phone}`} className="hover:text-primary">{lead.phone}</a>
                     ) : "—"}
                   </TableCell>
-                  <TableCell className="text-sm text-muted-foreground py-3">
-                    {lead.location ?? lead.address ?? "—"}
+                  <TableCell className="text-sm py-3">
+                    {lead.email ? (
+                      <a href={`mailto:${lead.email}`} className="hover:text-primary flex items-center gap-1 text-xs">
+                        <Mail className="h-3 w-3 shrink-0" />{lead.email}
+                      </a>
+                    ) : <span className="text-muted-foreground text-xs">—</span>}
+                  </TableCell>
+                  <TableCell className="text-sm py-3">
+                    {lead.website ? (
+                      <a href={lead.website} target="_blank" rel="noopener noreferrer"
+                        className="flex items-center gap-1 text-primary hover:underline text-xs max-w-[140px] truncate">
+                        <ExternalLink className="h-3 w-3 shrink-0" />
+                        {lead.website.replace(/^https?:\/\/(www\.)?/, "")}
+                      </a>
+                    ) : <span className="text-muted-foreground text-xs">No website</span>}
+                  </TableCell>
+                  <TableCell className="py-3">
+                    <StarRating rating={lead.rating} reviewCount={lead.reviewCount} />
                   </TableCell>
                   <TableCell className="py-3">
                     {lead.hasWebsite ? (
