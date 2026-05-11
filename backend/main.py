@@ -2,6 +2,9 @@ import os
 import logging
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from dotenv import load_dotenv
+
+load_dotenv()
 
 from .routers import search as search_router
 from .routers import webhooks as webhooks_router
@@ -11,7 +14,10 @@ logging.basicConfig(level=logging.INFO)
 app = FastAPI(title="Leads AI - Backend (FastAPI)")
 
 # CORS - allow frontend origin(s)
-FRONTEND_ORIGINS = os.environ.get("FRONTEND_ORIGINS", "http://localhost:5173").split(",")
+FRONTEND_ORIGINS = os.environ.get(
+    "FRONTEND_ORIGINS",
+    "http://localhost:8080,http://localhost:5173"
+).split(",")
 
 app.add_middleware(
     CORSMiddleware,

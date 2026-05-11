@@ -1,19 +1,28 @@
 import { Button } from "@/components/ui/button";
-import { Search } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Bot } from "lucide-react";
 
 const Navbar = () => {
-  const navigate = useNavigate();
-
   return (
-    <nav className="border-b bg-card/50 backdrop-blur-sm sticky top-0 z-50">
-      <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Search className="h-6 w-6 text-primary" />
-          <span className="text-xl font-bold text-foreground">Leads AI</span>
+    <nav className="border-b bg-background/80 backdrop-blur-md sticky top-0 z-50">
+      <div className="container mx-auto max-w-6xl px-4 py-3 flex items-center justify-between">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
+            <Bot className="h-4 w-4 text-primary-foreground" />
+          </div>
+          <div className="flex flex-col leading-none">
+            <span className="text-base font-bold text-foreground tracking-tight">AutoReach</span>
+            <span className="text-[10px] text-muted-foreground font-medium uppercase tracking-widest">AI Prospecting</span>
+          </div>
         </div>
-        <Button onClick={() => navigate('/login')} variant="outline">
-          Login or Sign Up
+
+        <div className="hidden md:flex items-center gap-6 text-sm text-muted-foreground">
+          <a href="#services" className="hover:text-foreground transition-colors">Services</a>
+          <a href="#pricing" className="hover:text-foreground transition-colors">Pricing</a>
+          <a href="#how-it-works" className="hover:text-foreground transition-colors">How it works</a>
+        </div>
+
+        <Button size="sm" className="text-sm">
+          Get Started
         </Button>
       </div>
     </nav>

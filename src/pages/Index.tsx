@@ -7,6 +7,7 @@ import ResultsTable, { Lead } from "@/components/ResultsTable";
 import PricingModal from "@/components/PricingModal";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import { Sparkles } from "lucide-react";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 
@@ -58,13 +59,13 @@ const Index = () => {
       setLeads(transformedLeads);
 
       toast({
-        title: "Search Complete",
+        title: "Search complete",
         description: `Found ${data.count} businesses in ${location}`,
       });
     } catch (error) {
       console.error("Error during search:", error);
       toast({
-        title: "Search Failed",
+        title: "Search failed",
         description: "Unable to fetch businesses. Please try again.",
         variant: "destructive",
       });
@@ -75,15 +76,15 @@ const Index = () => {
 
   const handleExportCSV = () => {
     const csv = [
-      ["Business Name", "Address", "Phone", "Website Status"],
+      ["Business Name", "Address", "Phone", "Has Website"],
       ...leads.map((lead) => [
         lead.name,
         lead.address,
         lead.phone,
-        lead.hasWebsite ? "Has website" : "No website",
+        lead.hasWebsite ? "Yes" : "No",
       ]),
     ]
-      .map((row) => row.join(","))
+      .map((row) => row.map((v) => `"${v}"`).join(","))
       .join("\n");
 
     const blob = new Blob([csv], { type: "text/csv" });
@@ -94,8 +95,8 @@ const Index = () => {
     a.click();
 
     toast({
-      title: "Export Successful",
-      description: "Your leads have been exported to CSV",
+      title: "Exported",
+      description: "Your leads have been saved to CSV",
     });
   };
 
@@ -103,34 +104,36 @@ const Index = () => {
     <div className="min-h-screen bg-background">
       <Navbar />
       <Hero />
-      <SearchForm onSearch={handleSearch} isLoading={isLoading} />
-      <LeadPreview />
 
-      {leads.length === 0 && (
-        <div className="container mx-auto max-w-4xl px-4 mt-16 text-center">
-          <div className="space-y-4">
-            <p className="text-muted-foreground">
-              Enter an industry and location above to discover businesses without websites
+      <div className="container mx-auto max-w-5xl px-4 py-10">
+        <SearchForm onSearch={handleSearch} isLoading={isLoading} />
+      </div>
+
+      {leads.length === 0 && !isLoading && (
+        <>
+          <LeadPreview />
+          <div className="container mx-auto max-w-4xl px-4 mt-16 mb-20 text-center">
+            <p className="text-muted-foreground text-sm mb-4">
+              Ready to start closing AI automation deals?
             </p>
-            <Button
-              onClick={() => setPricingOpen(true)}
-              variant="outline"
-              className="gap-2 bg-blue-600/5"
-            >
-              <div className="h-4 w-4" />
-              View Pricing Plans
+            <Button onClick={() => setPricingOpen(true)} variant="outline" className="gap-2" size="sm">
+              <Sparkles className="h-4 w-4" />
+              View pricing plans
             </Button>
           </div>
-        </div>
+        </>
       )}
 
       <ResultsTable leads={leads} onExportCSV={handleExportCSV} />
 
       {leads.length > 0 && (
-        <div className="container mx-auto max-w-6xl px-4 mb-12 text-center">
-          <Button onClick={() => setPricingOpen(true)} size="lg" className="gap-2">
-            <div className="h-5 w-5" />
-            Buy Full List & Unlock More Leads
+        <div className="container mx-auto max-w-6xl px-4 mb-16 text-center">
+          <p className="text-sm text-muted-foreground mb-4">
+            Unlock more leads and close more automation deals
+          </p>
+          <Button onClick={() => setPricingOpen(true)} size="default" className="gap-2">
+            <Sparkles className="h-4 w-4" />
+            View pricing plans
           </Button>
         </div>
       )}
