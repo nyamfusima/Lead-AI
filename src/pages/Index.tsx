@@ -7,8 +7,24 @@ import ResultsTable, { Lead } from "@/components/ResultsTable";
 import PricingModal from "@/components/PricingModal";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+<<<<<<< HEAD
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
+=======
+import { supabase } from "@/integrations/supabase/client";
+>>>>>>> 987e639b2b1b07a04e31f6446f39b8fce9d92713
+
+interface SearchBusiness {
+  name: string;
+  address: string;
+  phone: string;
+  has_website: boolean;
+}
+
+interface SearchResponse {
+  count: number;
+  results: SearchBusiness[];
+}
 
 const Index = () => {
   const [leads, setLeads] = useState<Lead[]>([]);
@@ -36,10 +52,20 @@ const Index = () => {
 
       const data = await res.json();
 
+<<<<<<< HEAD
       const transformedLeads: Lead[] = data.results.map((business: any) => ({
         name: business.business_name,
         address: business.address ?? "",
         phone: business.phone ?? "",
+=======
+      // Transform API response to match Lead interface
+      const searchData = data as SearchResponse;
+
+      const transformedLeads: Lead[] = searchData.results.map((business) => ({
+        name: business.name,
+        address: business.address,
+        phone: business.phone,
+>>>>>>> 987e639b2b1b07a04e31f6446f39b8fce9d92713
         hasWebsite: business.has_website,
       }));
 
@@ -47,7 +73,7 @@ const Index = () => {
 
       toast({
         title: "Search Complete",
-        description: `Found ${data.count} businesses in ${location}`,
+        description: `Found ${searchData.count} businesses in ${location}`,
       });
     } catch (error) {
       console.error("Error during search:", error);
