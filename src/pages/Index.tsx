@@ -7,17 +7,13 @@ import ResultsTable, { Lead } from "@/components/ResultsTable";
 import PricingModal from "@/components/PricingModal";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-<<<<<<< HEAD
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
-=======
-import { supabase } from "@/integrations/supabase/client";
->>>>>>> 987e639b2b1b07a04e31f6446f39b8fce9d92713
 
 interface SearchBusiness {
-  name: string;
-  address: string;
-  phone: string;
+  business_name: string;
+  address: string | null;
+  phone: string | null;
   has_website: boolean;
 }
 
@@ -50,22 +46,12 @@ const Index = () => {
         throw new Error(`HTTP error! status: ${res.status}`);
       }
 
-      const data = await res.json();
+      const data: SearchResponse = await res.json();
 
-<<<<<<< HEAD
-      const transformedLeads: Lead[] = data.results.map((business: any) => ({
+      const transformedLeads: Lead[] = data.results.map((business) => ({
         name: business.business_name,
         address: business.address ?? "",
         phone: business.phone ?? "",
-=======
-      // Transform API response to match Lead interface
-      const searchData = data as SearchResponse;
-
-      const transformedLeads: Lead[] = searchData.results.map((business) => ({
-        name: business.name,
-        address: business.address,
-        phone: business.phone,
->>>>>>> 987e639b2b1b07a04e31f6446f39b8fce9d92713
         hasWebsite: business.has_website,
       }));
 
@@ -73,7 +59,7 @@ const Index = () => {
 
       toast({
         title: "Search Complete",
-        description: `Found ${searchData.count} businesses in ${location}`,
+        description: `Found ${data.count} businesses in ${location}`,
       });
     } catch (error) {
       console.error("Error during search:", error);
@@ -119,7 +105,7 @@ const Index = () => {
       <Hero />
       <SearchForm onSearch={handleSearch} isLoading={isLoading} />
       <LeadPreview />
-      
+
       {leads.length === 0 && (
         <div className="container mx-auto max-w-4xl px-4 mt-16 text-center">
           <div className="space-y-4">
@@ -129,7 +115,7 @@ const Index = () => {
             <Button
               onClick={() => setPricingOpen(true)}
               variant="outline"
-              className="gap-2 bg-blue-600/5 "
+              className="gap-2 bg-blue-600/5"
             >
               <div className="h-4 w-4" />
               View Pricing Plans
