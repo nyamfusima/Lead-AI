@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Bot } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const Navbar = () => {
   return (
@@ -21,9 +22,11 @@ const Navbar = () => {
           <a href="#how-it-works" className="hover:text-foreground transition-colors">How it works</a>
         </div>
 
-        <Button size="sm" className="text-sm">
-          Get Started
-        </Button>
+        <Link to="/dashboard">
+          <Button size="sm" className="text-sm">
+            Dashboard
+          </Button>
+        </Link>
       </div>
     </nav>
   );

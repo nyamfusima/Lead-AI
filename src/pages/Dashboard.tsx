@@ -1,15 +1,10 @@
-import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
-import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Card } from "@/components/ui/card";
-import SearchForm from "@/components/SearchForm";
-import { Lead } from "@/components/ResultsTable";
-import ZapierExportModal from "@/components/ZapierExportModal";
-import { useToast } from "@/hooks/use-toast";
+import { useState, useEffect, useCallback } from "react";
+import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { LogOut, Save, Trash2, FileSpreadsheet } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { BorderBeam } from "@/components/ui/border-beam";
 import {
   Table,
   TableBody,
@@ -18,31 +13,40 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import SearchForm from "@/components/SearchForm";
+import ZapierExportModal from "@/components/ZapierExportModal";
+import { useToast } from "@/hooks/use-toast";
+import { Lead } from "@/components/ResultsTable";
+import {
+  Bot,
+  Search,
+  Bookmark,
+  Download,
+  Trash2,
+  Save,
+  FileSpreadsheet,
+  Globe,
+  ArrowUpRight,
+  PhoneCall,
+  LayoutDashboard,
+  ExternalLink,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
 
-interface SavedLead {
+const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
+const STORAGE_KEY = "autoreach_saved_leads";
+
+interface SavedLead extends Lead {
   id: string;
-  business_name: string;
-  phone: string;
-  email: string | null;
-  website: string | null;
-  address: string | null;
-  has_website: boolean;
-  created_at: string;
-}
-
-interface DemoUser {
-  id: string;
-  email: string;
-}
-
-interface DemoProfile {
-  full_name: string | null;
+  savedAt: string;
+  industry?: string;
+  location?: string;
 }
 
 interface SearchBusiness {
-  name: string;
-  address: string;
-  phone: string;
+  business_name: string;
+  address: string | null;
+  phone: string | null;
   has_website: boolean;
 }
 
@@ -51,288 +55,560 @@ interface SearchResponse {
   results: SearchBusiness[];
 }
 
+type NavTab = "overview" | "search" | "saved";
+
+// ─── Sidebar ────────────────────────────────────────────────────────────────
+
+const navItems: { id: NavTab; label: string; icon: React.ElementType }[] = [
+  { id: "overview", label: "Overview", icon: LayoutDashboard },
+  { id: "search", label: "Search Leads", icon: Search },
+  { id: "saved", label: "Saved Leads", icon: Bookmark },
+];
+
+function Sidebar({
+  active,
+  onNav,
+  savedCount,
+}: {
+  active: NavTab;
+  onNav: (t: NavTab) => void;
+  savedCount: number;
+}) {
+  return (
+    <aside className="hidden md:flex flex-col w-56 shrink-0 border-r bg-card min-h-screen sticky top-0 h-screen">
+      {/* Logo */}
+      <div className="flex items-center gap-2.5 px-5 py-5 border-b">
+        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
+          <Bot className="h-4 w-4 text-primary-foreground" />
+        </div>
+        <div className="leading-none">
+          <p className="text-sm font-bold">AutoReach</p>
+          <p className="text-[10px] text-muted-foreground uppercase tracking-widest">Dashboard</p>
+        </div>
+      </div>
+
+      {/* Nav */}
+      <nav className="flex-1 px-3 py-4 space-y-1">
+        {navItems.map(({ id, label, icon: Icon }) => (
+          <button
+            key={id}
+            onClick={() => onNav(id)}
+            className={cn(
+              "w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+              active === id
+                ? "bg-primary text-primary-foreground"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground",
+            )}
+          >
+            <Icon className="h-4 w-4 shrink-0" />
+            <span className="flex-1 text-left">{label}</span>
+            {id === "saved" && savedCount > 0 && (
+              <Badge
+                variant={active === id ? "outline" : "secondary"}
+                className="h-5 px-1.5 text-[10px]"
+              >
+                {savedCount}
+              </Badge>
+            )}
+          </button>
+        ))}
+      </nav>
+
+      {/* Footer */}
+      <div className="px-3 py-4 border-t">
+        <Link to="/">
+          <Button variant="ghost" size="sm" className="w-full justify-start gap-2 text-muted-foreground text-xs">
+            <ExternalLink className="h-3.5 w-3.5" />
+            Back to landing
+          </Button>
+        </Link>
+      </div>
+    </aside>
+  );
+}
+
+// ─── Stat card ───────────────────────────────────────────────────────────────
+
+function StatCard({
+  label,
+  value,
+  sub,
+  icon: Icon,
+  beam,
+}: {
+  label: string;
+  value: string | number;
+  sub?: string;
+  icon: React.ElementType;
+  beam?: { colorFrom: string; colorTo: string };
+}) {
+  return (
+    <Card className="relative overflow-hidden">
+      {beam && <BorderBeam size={160} duration={12} colorFrom={beam.colorFrom} colorTo={beam.colorTo} />}
+      <CardHeader className="pb-2 flex flex-row items-center justify-between">
+        <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+          {label}
+        </CardTitle>
+        <Icon className="h-4 w-4 text-muted-foreground" />
+      </CardHeader>
+      <CardContent>
+        <p className="text-3xl font-bold">{value}</p>
+        {sub && <p className="text-xs text-muted-foreground mt-1">{sub}</p>}
+      </CardContent>
+    </Card>
+  );
+}
+
+// ─── Main ────────────────────────────────────────────────────────────────────
+
 const Dashboard = () => {
-  const navigate = useNavigate();
   const { toast } = useToast();
-  const [user, setUser] = useState<DemoUser | null>(null);
-  const [profile, setProfile] = useState<DemoProfile | null>(null);
+  const [activeTab, setActiveTab] = useState<NavTab>("overview");
   const [searchResults, setSearchResults] = useState<Lead[]>([]);
   const [savedLeads, setSavedLeads] = useState<SavedLead[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [isLoadingLeads, setIsLoadingLeads] = useState(true);
+  const [isSearching, setIsSearching] = useState(false);
+  const [lastQuery, setLastQuery] = useState<{ industry: string; location: string } | null>(null);
   const [showExportModal, setShowExportModal] = useState(false);
+  const [sessionSearchCount, setSessionSearchCount] = useState(0);
 
+  // Load saved leads from localStorage
   useEffect(() => {
-    // Demo mode - set a mock user for demo purposes
-    setUser({ id: 'demo-user', email: 'demo@example.com' });
-    setProfile({ full_name: 'Demo User' });
-    setIsLoadingLeads(false);
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) setSavedLeads(JSON.parse(raw));
+    } catch {
+      // ignore
+    }
   }, []);
 
-  const fetchSavedLeads = async () => {
-    setIsLoadingLeads(true);
-    const { data, error } = await supabase
-      .from('leads')
-      .select('*')
-      .order('created_at', { ascending: false });
-
-    if (error) {
-      console.error('Error fetching leads:', error);
-      toast({
-        title: "Error",
-        description: "Failed to load saved leads",
-        variant: "destructive",
-      });
-    } else {
-      setSavedLeads(data || []);
-    }
-    setIsLoadingLeads(false);
-  };
-
-  const handleLogout = () => {
-    navigate("/");
-  };
+  const persistLeads = useCallback((leads: SavedLead[]) => {
+    setSavedLeads(leads);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(leads));
+  }, []);
 
   const handleSearch = async (industry: string, location: string) => {
-    setIsLoading(true);
-    
+    setIsSearching(true);
+    setLastQuery({ industry, location });
+
     try {
-      const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/search?industry=${encodeURIComponent(industry)}&location=${encodeURIComponent(location)}`;
-      
+      const url = `${API_URL}/search?industry=${encodeURIComponent(industry)}&location=${encodeURIComponent(location)}`;
       const res = await fetch(url, {
-        method: 'GET',
+        method: "GET",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
+          Authorization: "Bearer mock-user",
         },
       });
-      
-      if (!res.ok) {
-        throw new Error(`HTTP error! status: ${res.status}`);
-      }
-      
-      const data = (await res.json()) as SearchResponse;
-      
-      const transformedLeads: Lead[] = data.results.map((business) => ({
-        name: business.name,
-        address: business.address,
-        phone: business.phone,
-        hasWebsite: business.has_website,
+
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      const data: SearchResponse = await res.json();
+
+      const leads: Lead[] = data.results.map((b) => ({
+        name: b.business_name,
+        address: b.address ?? "",
+        phone: b.phone ?? "",
+        hasWebsite: b.has_website,
       }));
 
-      setSearchResults(transformedLeads);
-      
+      setSearchResults(leads);
+      setSessionSearchCount((c) => c + 1);
+      setActiveTab("search");
+
       toast({
-        title: "Search Complete",
+        title: "Search complete",
         description: `Found ${data.count} businesses in ${location}`,
       });
-    } catch (error) {
-      console.error('Error during search:', error);
+    } catch (err) {
+      console.error(err);
       toast({
-        title: "Search Failed",
-        description: "Unable to fetch businesses. Please try again.",
+        title: "Search failed",
+        description: "Could not reach the backend. Make sure it's running.",
         variant: "destructive",
       });
     } finally {
-      setIsLoading(false);
+      setIsSearching(false);
     }
   };
 
-  const handleSaveLead = async (lead: Lead) => {
-    // Demo mode - just show a toast
-    toast({
-      title: "Demo Mode",
-      description: "Lead saving is disabled in demo mode",
-    });
-  };
-
-  const handleDeleteLead = async (id: string) => {
-    // Demo mode - just show a toast
-    toast({
-      title: "Demo Mode",
-      description: "Lead deletion is disabled in demo mode",
-    });
-  };
-
-  const firstName = profile?.full_name?.split(' ')[0] || user?.email?.split('@')[0] || 'there';
-
-  if (!user) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-      </div>
+  const handleSaveLead = (lead: Lead) => {
+    const alreadySaved = savedLeads.some(
+      (s) => s.name === lead.name && s.phone === lead.phone,
     );
-  }
+    if (alreadySaved) {
+      toast({ description: "Already in saved leads" });
+      return;
+    }
+    const newLead: SavedLead = {
+      ...lead,
+      id: crypto.randomUUID(),
+      savedAt: new Date().toISOString(),
+      industry: lastQuery?.industry,
+      location: lastQuery?.location,
+    };
+    persistLeads([newLead, ...savedLeads]);
+    toast({ description: `Saved "${lead.name}"` });
+  };
+
+  const handleDeleteLead = (id: string) => {
+    persistLeads(savedLeads.filter((l) => l.id !== id));
+    toast({ description: "Lead removed" });
+  };
+
+  const handleExportCSV = () => {
+    const rows = [
+      ["Business Name", "Phone", "Address", "Has Website", "Industry", "Location", "Saved At"],
+      ...savedLeads.map((l) => [
+        l.name, l.phone, l.address,
+        l.hasWebsite ? "Yes" : "No",
+        l.industry ?? "", l.location ?? "",
+        new Date(l.savedAt).toLocaleDateString(),
+      ]),
+    ]
+      .map((r) => r.map((v) => `"${v}"`).join(","))
+      .join("\n");
+
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([rows], { type: "text/csv" }));
+    a.download = "autoreach_leads.csv";
+    a.click();
+    toast({ description: "Leads exported to CSV" });
+  };
+
+  const highOpportunity = savedLeads.filter((l) => !l.hasWebsite).length;
+
+  // ── Overview ──────────────────────────────────────────────────────────────
+
+  const OverviewTab = () => (
+    <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
+      <div className="mb-8">
+        <h1 className="text-2xl font-bold">Good to have you back</h1>
+        <p className="text-sm text-muted-foreground mt-1">Here's a snapshot of your prospecting activity</p>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10">
+        <StatCard
+          label="Saved Leads"
+          value={savedLeads.length}
+          sub="stored in browser"
+          icon={Bookmark}
+          beam={{ colorFrom: "#6366f1", colorTo: "#a855f7" }}
+        />
+        <StatCard
+          label="High Opportunity"
+          value={highOpportunity}
+          sub="no website detected"
+          icon={ArrowUpRight}
+          beam={{ colorFrom: "#f59e0b", colorTo: "#ef4444" }}
+        />
+        <StatCard
+          label="Searches this session"
+          value={sessionSearchCount}
+          sub="since page load"
+          icon={Search}
+        />
+      </div>
+
+      <div className="grid md:grid-cols-2 gap-6">
+        {/* Quick search */}
+        <Card className="p-6">
+          <h3 className="font-semibold mb-1">Quick search</h3>
+          <p className="text-sm text-muted-foreground mb-4">Find your next automation client</p>
+          <SearchForm onSearch={handleSearch} isLoading={isSearching} />
+        </Card>
+
+        {/* Recent saved */}
+        <Card className="p-6">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h3 className="font-semibold">Recent saves</h3>
+              <p className="text-sm text-muted-foreground">Last 5 saved leads</p>
+            </div>
+            {savedLeads.length > 0 && (
+              <Button size="sm" variant="outline" className="gap-1.5 text-xs" onClick={handleExportCSV}>
+                <Download className="h-3.5 w-3.5" />
+                CSV
+              </Button>
+            )}
+          </div>
+          {savedLeads.length === 0 ? (
+            <p className="text-sm text-muted-foreground py-6 text-center">
+              No leads saved yet. Run a search and save some.
+            </p>
+          ) : (
+            <ul className="space-y-2">
+              {savedLeads.slice(0, 5).map((lead) => (
+                <li key={lead.id} className="flex items-center justify-between text-sm py-2 border-b last:border-0">
+                  <div className="min-w-0">
+                    <p className="font-medium truncate">{lead.name}</p>
+                    <p className="text-xs text-muted-foreground">{lead.location}</p>
+                  </div>
+                  {lead.hasWebsite ? (
+                    <Badge variant="outline" className="shrink-0 text-xs gap-1">
+                      <Globe className="h-3 w-3" />Has site
+                    </Badge>
+                  ) : (
+                    <Badge className="shrink-0 text-xs gap-1 bg-amber-500/10 text-amber-600 border-amber-200 hover:bg-amber-500/20">
+                      <Globe className="h-3 w-3" />High opp
+                    </Badge>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      </div>
+    </motion.div>
+  );
+
+  // ── Search tab ────────────────────────────────────────────────────────────
+
+  const SearchTab = () => (
+    <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold">Search leads</h1>
+        <p className="text-sm text-muted-foreground mt-1">Find businesses by industry and city</p>
+      </div>
+
+      <SearchForm onSearch={handleSearch} isLoading={isSearching} />
+
+      {searchResults.length > 0 && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.3 }}
+          className="mt-8"
+        >
+          <div className="flex items-center justify-between mb-4">
+            <p className="text-sm font-medium">{searchResults.length} results</p>
+            <Button
+              size="sm"
+              variant="outline"
+              className="gap-1.5 text-xs"
+              onClick={() => setShowExportModal(true)}
+            >
+              <FileSpreadsheet className="h-3.5 w-3.5" />
+              Export to Sheets
+            </Button>
+          </div>
+
+          <Card className="overflow-hidden">
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-muted/40 hover:bg-muted/40">
+                  <TableHead className="font-semibold">Business</TableHead>
+                  <TableHead className="font-semibold">
+                    <span className="flex items-center gap-1.5"><PhoneCall className="h-3.5 w-3.5" />Phone</span>
+                  </TableHead>
+                  <TableHead className="font-semibold">Address</TableHead>
+                  <TableHead className="font-semibold">Opportunity</TableHead>
+                  <TableHead />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {searchResults.map((lead, i) => (
+                  <motion.tr
+                    key={i}
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.2, delay: i * 0.04 }}
+                    className="border-b hover:bg-muted/30 transition-colors"
+                  >
+                    <TableCell className="font-medium py-3">{lead.name}</TableCell>
+                    <TableCell className="text-sm py-3">
+                      {lead.phone ? (
+                        <a href={`tel:${lead.phone}`} className="hover:text-primary">{lead.phone}</a>
+                      ) : "—"}
+                    </TableCell>
+                    <TableCell className="text-sm text-muted-foreground py-3 max-w-[180px] truncate">
+                      {lead.address || "—"}
+                    </TableCell>
+                    <TableCell className="py-3">
+                      {lead.hasWebsite ? (
+                        <Badge variant="outline" className="gap-1 text-xs text-muted-foreground">
+                          <Globe className="h-3 w-3" />Has site
+                        </Badge>
+                      ) : (
+                        <Badge className="gap-1 text-xs bg-amber-500/10 text-amber-600 border-amber-200 hover:bg-amber-500/20">
+                          <Globe className="h-3 w-3" />High opp
+                        </Badge>
+                      )}
+                    </TableCell>
+                    <TableCell className="py-3 text-right">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="gap-1.5 h-8 text-xs"
+                        onClick={() => handleSaveLead(lead)}
+                      >
+                        <Save className="h-3.5 w-3.5" />
+                        Save
+                      </Button>
+                    </TableCell>
+                  </motion.tr>
+                ))}
+              </TableBody>
+            </Table>
+          </Card>
+        </motion.div>
+      )}
+    </motion.div>
+  );
+
+  // ── Saved tab ─────────────────────────────────────────────────────────────
+
+  const SavedTab = () => (
+    <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
+      <div className="flex items-start justify-between mb-6">
+        <div>
+          <h1 className="text-2xl font-bold">Saved leads</h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            {savedLeads.length} leads · stored locally in your browser
+          </p>
+        </div>
+        {savedLeads.length > 0 && (
+          <div className="flex gap-2">
+            <Button size="sm" variant="outline" className="gap-1.5 text-xs" onClick={handleExportCSV}>
+              <Download className="h-3.5 w-3.5" />
+              CSV
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              className="gap-1.5 text-xs"
+              onClick={() => setShowExportModal(true)}
+            >
+              <FileSpreadsheet className="h-3.5 w-3.5" />
+              Google Sheets
+            </Button>
+          </div>
+        )}
+      </div>
+
+      {savedLeads.length === 0 ? (
+        <Card className="py-16 text-center">
+          <Bookmark className="h-8 w-8 mx-auto text-muted-foreground/40 mb-3" />
+          <p className="text-muted-foreground text-sm">No saved leads yet.</p>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="mt-3 text-xs gap-1.5"
+            onClick={() => setActiveTab("search")}
+          >
+            <Search className="h-3.5 w-3.5" />
+            Go to search
+          </Button>
+        </Card>
+      ) : (
+        <Card className="overflow-hidden">
+          <Table>
+            <TableHeader>
+              <TableRow className="bg-muted/40 hover:bg-muted/40">
+                <TableHead className="font-semibold">Business</TableHead>
+                <TableHead className="font-semibold">
+                  <span className="flex items-center gap-1.5"><PhoneCall className="h-3.5 w-3.5" />Phone</span>
+                </TableHead>
+                <TableHead className="font-semibold">Location</TableHead>
+                <TableHead className="font-semibold">Opportunity</TableHead>
+                <TableHead className="font-semibold">Saved</TableHead>
+                <TableHead />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {savedLeads.map((lead, i) => (
+                <motion.tr
+                  key={lead.id}
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.2, delay: i * 0.04 }}
+                  className="border-b hover:bg-muted/30 transition-colors"
+                >
+                  <TableCell className="font-medium py-3">
+                    <div>
+                      <p>{lead.name}</p>
+                      {lead.industry && (
+                        <p className="text-xs text-muted-foreground capitalize">{lead.industry}</p>
+                      )}
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-sm py-3">
+                    {lead.phone ? (
+                      <a href={`tel:${lead.phone}`} className="hover:text-primary">{lead.phone}</a>
+                    ) : "—"}
+                  </TableCell>
+                  <TableCell className="text-sm text-muted-foreground py-3">
+                    {lead.location ?? lead.address ?? "—"}
+                  </TableCell>
+                  <TableCell className="py-3">
+                    {lead.hasWebsite ? (
+                      <Badge variant="outline" className="gap-1 text-xs text-muted-foreground">
+                        <Globe className="h-3 w-3" />Has site
+                      </Badge>
+                    ) : (
+                      <Badge className="gap-1 text-xs bg-amber-500/10 text-amber-600 border-amber-200 hover:bg-amber-500/20">
+                        <Globe className="h-3 w-3" />High opp
+                      </Badge>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-xs text-muted-foreground py-3">
+                    {new Date(lead.savedAt).toLocaleDateString()}
+                  </TableCell>
+                  <TableCell className="py-3 text-right">
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive"
+                      onClick={() => handleDeleteLead(lead.id)}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
+                  </TableCell>
+                </motion.tr>
+              ))}
+            </TableBody>
+          </Table>
+        </Card>
+      )}
+    </motion.div>
+  );
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-primary">Webwise LeadFinder</h1>
-          <Button onClick={handleLogout} variant="outline" className="gap-2">
-            <LogOut className="h-4 w-4" />
-            Logout
-          </Button>
+    <div className="flex min-h-screen bg-background">
+      <Sidebar active={activeTab} onNav={setActiveTab} savedCount={savedLeads.length} />
+
+      {/* Mobile top bar */}
+      <div className="md:hidden flex items-center gap-3 px-4 py-3 border-b w-full fixed top-0 z-40 bg-background">
+        <div className="flex h-7 w-7 items-center justify-center rounded-md bg-primary">
+          <Bot className="h-3.5 w-3.5 text-primary-foreground" />
         </div>
-      </header>
-
-      <main className="container mx-auto px-4 py-8 max-w-6xl">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-        >
-          <h2 className="text-3xl font-bold mb-2">
-            Hey {firstName}, welcome back 👋
-          </h2>
-          <p className="text-muted-foreground mb-8">
-            Search for businesses and save leads to your list
-          </p>
-
-          <Tabs defaultValue="search" className="space-y-6">
-            <TabsList className="grid w-full max-w-md grid-cols-2">
-              <TabsTrigger value="search">Search Leads</TabsTrigger>
-              <TabsTrigger value="saved">My Leads ({savedLeads.length})</TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="search" className="space-y-6">
-              <SearchForm onSearch={handleSearch} isLoading={isLoading} />
-
-              {searchResults.length > 0 && (
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: 0.3 }}
-                  className="space-y-4"
-                >
-                  <div className="flex justify-end">
-                    <Button
-                      onClick={() => setShowExportModal(true)}
-                      variant="outline"
-                      className="gap-2"
-                    >
-                      <FileSpreadsheet className="h-4 w-4" />
-                      Export to Google Sheets
-                    </Button>
-                  </div>
-                  <Card className="overflow-hidden">
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Business Name</TableHead>
-                          <TableHead>Phone</TableHead>
-                          <TableHead>Address</TableHead>
-                          <TableHead>Website</TableHead>
-                          <TableHead className="text-right">Action</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {searchResults.map((lead, index) => (
-                          <motion.tr
-                            key={index}
-                            initial={{ opacity: 0, x: -20 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={{ duration: 0.3, delay: index * 0.05 }}
-                            className="group"
-                          >
-                            <TableCell className="font-medium">{lead.name}</TableCell>
-                            <TableCell>{lead.phone}</TableCell>
-                            <TableCell className="max-w-xs truncate">{lead.address}</TableCell>
-                            <TableCell>
-                              {lead.hasWebsite ? (
-                                <span className="text-green-600 font-medium">Has website</span>
-                              ) : (
-                                <span className="text-red-600 font-medium">No website</span>
-                              )}
-                            </TableCell>
-                            <TableCell className="text-right">
-                              <Button
-                                onClick={() => handleSaveLead(lead)}
-                                size="sm"
-                                variant="outline"
-                                className="gap-2"
-                              >
-                                <Save className="h-4 w-4" />
-                                Save
-                              </Button>
-                            </TableCell>
-                          </motion.tr>
-                        ))}
-                      </TableBody>
-                    </Table>
-                  </Card>
-                </motion.div>
+        <span className="text-sm font-bold">AutoReach</span>
+        <div className="flex gap-1 ml-auto">
+          {navItems.map(({ id, icon: Icon }) => (
+            <button
+              key={id}
+              onClick={() => setActiveTab(id)}
+              className={cn(
+                "p-2 rounded-md transition-colors",
+                activeTab === id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted",
               )}
-            </TabsContent>
+            >
+              <Icon className="h-4 w-4" />
+            </button>
+          ))}
+        </div>
+      </div>
 
-            <TabsContent value="saved">
-              {isLoadingLeads ? (
-                <div className="flex justify-center py-12">
-                  <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-                </div>
-              ) : savedLeads.length === 0 ? (
-                <Card className="p-12 text-center">
-                  <p className="text-muted-foreground">
-                    No saved leads yet. Start searching to find businesses!
-                  </p>
-                </Card>
-              ) : (
-                <Card className="overflow-hidden">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Business Name</TableHead>
-                        <TableHead>Phone</TableHead>
-                        <TableHead>Address</TableHead>
-                        <TableHead>Website</TableHead>
-                        <TableHead className="text-right">Action</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {savedLeads.map((lead, index) => (
-                        <motion.tr
-                          key={lead.id}
-                          initial={{ opacity: 0, x: -20 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          transition={{ duration: 0.3, delay: index * 0.05 }}
-                        >
-                          <TableCell className="font-medium">{lead.business_name}</TableCell>
-                          <TableCell>{lead.phone}</TableCell>
-                          <TableCell className="max-w-xs truncate">
-                            {lead.address || 'N/A'}
-                          </TableCell>
-                          <TableCell>
-                            {lead.has_website ? (
-                              <span className="text-green-600 font-medium">Has website</span>
-                            ) : (
-                              <span className="text-red-600 font-medium">No website</span>
-                            )}
-                          </TableCell>
-                          <TableCell className="text-right">
-                            <Button
-                              onClick={() => handleDeleteLead(lead.id)}
-                              size="sm"
-                              variant="destructive"
-                              className="gap-2"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                              Delete
-                            </Button>
-                          </TableCell>
-                        </motion.tr>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </Card>
-              )}
-            </TabsContent>
-          </Tabs>
-        </motion.div>
+      {/* Main content */}
+      <main className="flex-1 px-6 py-8 md:py-10 mt-14 md:mt-0 max-w-5xl w-full mx-auto">
+        {activeTab === "overview" && <OverviewTab />}
+        {activeTab === "search" && <SearchTab />}
+        {activeTab === "saved" && <SavedTab />}
       </main>
 
       <ZapierExportModal
         open={showExportModal}
         onOpenChange={setShowExportModal}
-        leads={searchResults}
+        leads={activeTab === "search" ? searchResults : savedLeads}
       />
     </div>
   );

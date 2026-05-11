@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/table";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Download, Globe, GlobeOff, PhoneCall } from "lucide-react";
+import { Download, Globe, PhoneCall } from "lucide-react";
 import { motion } from "framer-motion";
 
 export interface Lead {
@@ -28,7 +28,7 @@ function OpportunityBadge({ hasWebsite }: { hasWebsite: boolean }) {
   if (!hasWebsite) {
     return (
       <Badge className="gap-1 bg-amber-500/10 text-amber-600 border-amber-200 hover:bg-amber-500/20 font-medium">
-        <GlobeOff className="h-3 w-3" />
+        <Globe className="h-3 w-3" />
         High opportunity
       </Badge>
     );
