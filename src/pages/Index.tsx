@@ -7,8 +7,8 @@ import ResultsTable, { Lead } from "@/components/ResultsTable";
 import PricingModal from "@/components/PricingModal";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { DollarSign } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+
+const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 
 const Index = () => {
   const [leads, setLeads] = useState<Lead[]>([]);
@@ -18,64 +18,39 @@ const Index = () => {
 
   const handleSearch = async (industry: string, location: string) => {
     setIsLoading(true);
-    
+
     try {
-      console.log('Calling search API with:', { industry, location });
-      
-      const { data, error } = await supabase.functions.invoke('search', {
-        body: {},
-        method: 'GET',
+      const url = `${API_URL}/search?industry=${encodeURIComponent(industry)}&location=${encodeURIComponent(location)}`;
+
+      const res = await fetch(url, {
+        method: "GET",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
+          Authorization: "Bearer mock-user",
         },
-      }).then(async (response) => {
-        // Construct URL with query parameters
-        const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/search?industry=${encodeURIComponent(industry)}&location=${encodeURIComponent(location)}`;
-        
-        const res = await fetch(url, {
-          method: 'GET',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-        });
-        
-        if (!res.ok) {
-          throw new Error(`HTTP error! status: ${res.status}`);
-        }
-        
-        const data = await res.json();
-        return { data, error: null };
       });
 
-      if (error) {
-        console.error('Error fetching leads:', error);
-        toast({
-          title: "Search Failed",
-          description: "Unable to fetch businesses. Please try again.",
-          variant: "destructive",
-        });
-        setIsLoading(false);
-        return;
+      if (!res.ok) {
+        throw new Error(`HTTP error! status: ${res.status}`);
       }
 
-      console.log('Search results:', data);
+      const data = await res.json();
 
-      // Transform API response to match Lead interface
       const transformedLeads: Lead[] = data.results.map((business: any) => ({
-        name: business.name,
-        address: business.address,
-        phone: business.phone,
+        name: business.business_name,
+        address: business.address ?? "",
+        phone: business.phone ?? "",
         hasWebsite: business.has_website,
       }));
 
       setLeads(transformedLeads);
-      
+
       toast({
         title: "Search Complete",
         description: `Found ${data.count} businesses in ${location}`,
       });
     } catch (error) {
-      console.error('Error during search:', error);
+      console.error("Error during search:", error);
       toast({
         title: "Search Failed",
         description: "Unable to fetch businesses. Please try again.",

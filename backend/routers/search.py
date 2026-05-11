@@ -1,5 +1,5 @@
-from fastapi import APIRouter, Depends, HTTPException, Query
-from typing import List
+from fastapi import APIRouter, Depends, HTTPException, Query, Header
+from typing import List, Optional
 from ..schemas import SearchResponse, Business
 from ..auth import verify_jwt
 from ..services.google_places import search_businesses
@@ -7,7 +7,7 @@ from ..services.google_places import search_businesses
 router = APIRouter()
 
 
-def get_current_user(authorization: str = None):
+def get_current_user(authorization: Optional[str] = Header(None)):
     if not authorization:
         raise HTTPException(status_code=401, detail="Missing Authorization header")
     if not authorization.lower().startswith("bearer "):
@@ -20,7 +20,7 @@ def get_current_user(authorization: str = None):
 
 
 @router.get("/search", response_model=SearchResponse)
-async def search(industry: str = Query(...), location: str = Query(...), authorization: str = Depends(get_current_user)):
+async def search(industry: str = Query(...), location: str = Query(...), _user: dict = Depends(get_current_user)):
     try:
         businesses = await search_businesses(industry, location)
     except RuntimeError as e:
