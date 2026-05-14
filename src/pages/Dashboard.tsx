@@ -282,25 +282,43 @@ const Dashboard = () => {
     toast({ description: "Lead removed" });
   };
 
-  const handleExportCSV = () => {
-    const rows = [
-      ["Business Name", "Phone", "Email", "Website", "Address", "Rating", "Reviews", "Has Website", "Industry", "Location", "Saved At"],
-      ...savedLeads.map((l) => [
-        l.name, l.phone, l.email ?? "", l.website ?? "", l.address,
-        l.rating ?? "", l.reviewCount ?? "",
-        l.hasWebsite ? "Yes" : "No",
-        l.industry ?? "", l.location ?? "",
-        new Date(l.savedAt).toLocaleDateString(),
-      ]),
-    ]
-      .map((r) => r.map((v) => `"${v}"`).join(","))
-      .join("\n");
-
+  const downloadCSV = (rows: (string | number | null | undefined)[][], filename: string) => {
+    const csv = rows.map((r) => r.map((v) => `"${v ?? ""}"`).join(",")).join("\n");
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([rows], { type: "text/csv" }));
-    a.download = "autoreach_leads.csv";
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    a.download = filename;
     a.click();
-    toast({ description: "Leads exported to CSV" });
+    toast({ description: `Exported ${filename}` });
+  };
+
+  const handleExportCSV = () => {
+    downloadCSV(
+      [
+        ["Business Name", "Phone", "Email", "Website", "Address", "Rating", "Reviews", "Has Website", "Industry", "Location", "Saved At"],
+        ...savedLeads.map((l) => [
+          l.name, l.phone, l.email, l.website, l.address,
+          l.rating, l.reviewCount,
+          l.hasWebsite ? "Yes" : "No",
+          l.industry, l.location,
+          new Date(l.savedAt).toLocaleDateString(),
+        ]),
+      ],
+      "saved_leads.csv",
+    );
+  };
+
+  const handleExportSearchCSV = () => {
+    downloadCSV(
+      [
+        ["Business Name", "Phone", "Email", "Website", "Address", "Rating", "Reviews", "Has Website"],
+        ...searchResults.map((l) => [
+          l.name, l.phone, l.email, l.website, l.address,
+          l.rating, l.reviewCount,
+          l.hasWebsite ? "Yes" : "No",
+        ]),
+      ],
+      "search_results.csv",
+    );
   };
 
   const highOpportunity = savedLeads.filter((l) => !l.hasWebsite).length;
@@ -409,15 +427,26 @@ const Dashboard = () => {
         >
           <div className="flex items-center justify-between mb-4">
             <p className="text-sm font-medium">{searchResults.length} results</p>
-            <Button
-              size="sm"
-              variant="outline"
-              className="gap-1.5 text-xs"
-              onClick={() => setShowExportModal(true)}
-            >
-              <FileSpreadsheet className="h-3.5 w-3.5" />
-              Export to Sheets
-            </Button>
+            <div className="flex gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                className="gap-1.5 text-xs"
+                onClick={handleExportSearchCSV}
+              >
+                <Download className="h-3.5 w-3.5" />
+                CSV
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                className="gap-1.5 text-xs"
+                onClick={() => setShowExportModal(true)}
+              >
+                <FileSpreadsheet className="h-3.5 w-3.5" />
+                Google Sheets
+              </Button>
+            </div>
           </div>
 
           <Card className="overflow-hidden">
