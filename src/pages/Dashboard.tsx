@@ -31,7 +31,6 @@ import {
   LayoutDashboard,
   ExternalLink,
   Star,
-  ExternalLink,
   Mail,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
