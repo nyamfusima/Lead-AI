@@ -1,95 +1,111 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { BorderBeam } from "@/components/ui/border-beam";
-import { PhoneCall, MessageSquareText, Zap, Users, TrendingUp, Clock } from "lucide-react";
 import { motion } from "framer-motion";
+import {
+  Globe, Phone, Star, Download, Mail, CheckCircle2,
+  Code2, Megaphone, Bot, PenTool, BarChart3, Smartphone,
+} from "lucide-react";
 
-const services = [
-  {
-    icon: PhoneCall,
-    title: "AI Receptionist",
-    description:
-      "Answer every call 24/7. Book appointments, qualify leads, and handle FAQs — without a human on the line.",
-    color: "text-blue-500",
-    bg: "bg-blue-500/10",
-    beam: { colorFrom: "#3b82f6", colorTo: "#06b6d4" },
-  },
-  {
-    icon: MessageSquareText,
-    title: "FAQ Chatbot",
-    description:
-      "Embed a smart chat widget that handles repetitive questions instantly, freeing up staff for real work.",
-    color: "text-violet-500",
-    bg: "bg-violet-500/10",
-    beam: { colorFrom: "#8b5cf6", colorTo: "#ec4899" },
-  },
-  {
-    icon: Zap,
-    title: "Lead Capture Automation",
-    description:
-      "Capture every inquiry from calls, forms, and chat — then automatically follow up before leads go cold.",
-    color: "text-amber-500",
-    bg: "bg-amber-500/10",
-    beam: { colorFrom: "#f59e0b", colorTo: "#ef4444" },
-  },
+const freelancers = [
+  { icon: Globe,      title: "Web Designers",          desc: "Find businesses with no website and offer to build one." },
+  { icon: Bot,        title: "Automation Freelancers",  desc: "Spot businesses buried in manual work and sell them time back." },
+  { icon: BarChart3,  title: "SEO Agencies",            desc: "Target businesses with weak or zero online presence." },
+  { icon: Megaphone,  title: "Marketing Agencies",      desc: "Find businesses that have never run a digital ad." },
+  { icon: Code2,      title: "App Developers",          desc: "Pitch custom software to businesses still using spreadsheets." },
+  { icon: Smartphone, title: "Social Media Managers",   desc: "Find businesses with no social strategy and step in." },
 ];
 
-const painPoints = [
-  { icon: Clock, text: "Missing after-hours calls" },
-  { icon: Users, text: "Staff overwhelmed with repetitive questions" },
-  { icon: TrendingUp, text: "Leads slipping through the cracks" },
+const dataPoints = [
+  { icon: Phone,        label: "Phone number",         sub: "Call or text directly" },
+  { icon: Mail,         label: "Email address",        sub: "Where publicly available" },
+  { icon: Globe,        label: "Website link",         sub: "Or flagged as missing" },
+  { icon: Star,         label: "Google rating",        sub: "With review count" },
+  { icon: CheckCircle2, label: "Verified business",    sub: "Pulled from Google Places" },
+  { icon: Download,     label: "Export-ready",         sub: "CSV or Google Sheets" },
 ];
 
 const LeadPreview = () => {
   return (
-    <section className="container mx-auto max-w-5xl px-4 mt-20 mb-4" id="services">
-      {/* Pain points */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.3 }}
-        className="text-center mb-12"
-      >
-        <h2 className="text-3xl font-bold mb-3">Your clients are losing money every day</h2>
-        <p className="text-muted-foreground mb-8 max-w-xl mx-auto">
-          Find local businesses suffering from these exact problems — and be the one who solves them.
-        </p>
-        <div className="flex flex-wrap justify-center gap-3">
-          {painPoints.map(({ icon: Icon, text }) => (
-            <div
-              key={text}
-              className="flex items-center gap-2 rounded-full border bg-destructive/5 border-destructive/20 px-4 py-2 text-sm text-muted-foreground"
+    <section className="bg-white">
+
+      {/* ── Who it's for ────────────────────────────────── */}
+      <div className="container mx-auto max-w-6xl px-4 py-24" id="use-cases">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+          className="text-center mb-14"
+        >
+          <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-3">Who it's for</p>
+          <h2 className="text-4xl font-bold text-foreground">
+            Built for every freelancer<br className="hidden sm:block" /> who sells to local businesses
+          </h2>
+          <p className="mt-4 text-muted-foreground max-w-xl mx-auto">
+            Whatever your service, LeadHQ surfaces businesses that need exactly what you offer.
+          </p>
+        </motion.div>
+
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {freelancers.map(({ icon: Icon, title, desc }, i) => (
+            <motion.div
+              key={title}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.4, delay: i * 0.07 }}
+              className="group rounded-2xl border bg-white p-6 hover:border-black hover:shadow-md transition-all"
             >
-              <Icon className="h-4 w-4 text-destructive shrink-0" />
-              {text}
-            </div>
+              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-black text-white group-hover:scale-110 transition-transform">
+                <Icon className="h-5 w-5" />
+              </div>
+              <h3 className="font-semibold text-foreground mb-1">{title}</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">{desc}</p>
+            </motion.div>
           ))}
         </div>
-      </motion.div>
-
-      {/* Services grid */}
-      <div className="grid md:grid-cols-3 gap-6">
-        {services.map(({ icon: Icon, title, description, color, bg, beam }, i) => (
-          <motion.div
-            key={title}
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.35 + i * 0.1 }}
-          >
-            <Card className="relative h-full overflow-hidden border hover:shadow-md transition-shadow">
-              <BorderBeam size={180} duration={10 + i * 2} colorFrom={beam.colorFrom} colorTo={beam.colorTo} delay={i * 2} />
-              <CardHeader className="pb-3">
-                <div className={`h-10 w-10 rounded-lg ${bg} flex items-center justify-center mb-3`}>
-                  <Icon className={`h-5 w-5 ${color}`} />
-                </div>
-                <CardTitle className="text-lg">{title}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-muted-foreground leading-relaxed">{description}</p>
-              </CardContent>
-            </Card>
-          </motion.div>
-        ))}
       </div>
+
+      {/* ── What you get — dark strip ────────────────────── */}
+      <div className="bg-black" id="features">
+        <div className="container mx-auto max-w-6xl px-4 py-24">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="text-center mb-14"
+          >
+            <p className="text-xs font-semibold uppercase tracking-widest text-gray-400 mb-3">Structured data</p>
+            <h2 className="text-4xl font-bold text-white">
+              Every field you need to<br className="hidden sm:block" /> close the deal
+            </h2>
+            <p className="mt-4 text-gray-400 max-w-xl mx-auto">
+              No scraping, no guesswork. Verified data from Google Places — exported clean and ready to use.
+            </p>
+          </motion.div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {dataPoints.map(({ icon: Icon, label, sub }, i) => (
+              <motion.div
+                key={label}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.35, delay: i * 0.07 }}
+                className="flex items-start gap-4 rounded-2xl border border-white/10 bg-white/5 p-5 hover:bg-white/10 transition-colors"
+              >
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10">
+                  <Icon className="h-5 w-5 text-white" />
+                </div>
+                <div>
+                  <p className="font-semibold text-white">{label}</p>
+                  <p className="text-sm text-gray-400 mt-0.5">{sub}</p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </div>
+
     </section>
   );
 };
