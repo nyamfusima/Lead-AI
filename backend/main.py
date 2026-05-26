@@ -14,15 +14,16 @@ logging.basicConfig(level=logging.INFO)
 app = FastAPI(title="Leads AI - Backend (FastAPI)")
 
 # CORS - allow frontend origin(s)
-FRONTEND_ORIGINS = os.environ.get(
-    "FRONTEND_ORIGINS",
-    "http://localhost:8080,http://localhost:5173"
-).split(",")
+# Default "*" works for Vercel same-origin rewrites and header-based auth (no cookies).
+# Set FRONTEND_ORIGINS=https://yourdomain.com in env to restrict to specific origins.
+_raw_origins = os.environ.get("FRONTEND_ORIGINS", "*")
+FRONTEND_ORIGINS = _raw_origins.split(",") if _raw_origins != "*" else ["*"]
+ALLOW_CREDENTIALS = _raw_origins != "*"
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=FRONTEND_ORIGINS,
-    allow_credentials=True,
+    allow_credentials=ALLOW_CREDENTIALS,
     allow_methods=["*"],
     allow_headers=["*"],
 )
