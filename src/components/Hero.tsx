@@ -1,9 +1,10 @@
-"use client";
-
 import { useState } from "react";
-import { ArrowRight, Menu, X, Bot, LayoutDashboard } from "lucide-react";
+import { ArrowRight, Menu, X, Bot, LayoutDashboard, Zap } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
+import { Glow } from "@/components/ui/glow";
+import { Mockup } from "@/components/ui/mockup";
+import { cn } from "@/lib/utils";
 
 const stats = [
   { value: "20M+", label: "Businesses indexed" },
@@ -43,13 +44,16 @@ const Hero = () => {
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-black">
-      {/* Gradient blobs */}
-      <div className="pointer-events-none flex flex-col items-end absolute -right-60 -top-10 blur-xl z-0">
-        <div className="h-[10rem] rounded-full w-[60rem] bg-gradient-to-b blur-[6rem] from-purple-600 to-sky-600" />
-        <div className="h-[10rem] rounded-full w-[90rem] bg-gradient-to-b blur-[6rem] from-pink-900 to-yellow-400" />
-        <div className="h-[10rem] rounded-full w-[60rem] bg-gradient-to-b blur-[6rem] from-yellow-600 to-sky-500" />
-      </div>
+      {/* Noise texture */}
       <div className="pointer-events-none absolute inset-0 z-0 bg-noise opacity-[0.15]" />
+
+      {/* Glow behind mockup */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
+        <Glow
+          variant="above"
+          className="animate-appear-zoom opacity-0 [animation-delay:900ms]"
+        />
+      </div>
 
       {/* Content */}
       <div className="relative z-10">
@@ -63,7 +67,6 @@ const Hero = () => {
             <span className="text-xl font-bold text-white tracking-tight">LeadHQ</span>
           </div>
 
-          {/* Desktop nav */}
           <div className="hidden md:flex items-center gap-8">
             {navLinks.map((l) => <NavItem key={l} label={l} />)}
           </div>
@@ -83,7 +86,6 @@ const Hero = () => {
             </button>
           </div>
 
-          {/* Mobile toggle */}
           <button className="md:hidden p-1" onClick={() => setMobileOpen(!mobileOpen)}>
             {mobileOpen
               ? <X className="h-6 w-6 text-white" />
@@ -134,62 +136,96 @@ const Hero = () => {
           )}
         </AnimatePresence>
 
-        {/* ── Badge ─────────────────────────────────────── */}
-        <div className="mx-auto mt-10 flex max-w-fit items-center gap-2 rounded-full bg-white/10 px-4 py-2 backdrop-blur-sm border border-white/10">
-          <span className="text-sm font-medium text-white">Verified leads for every freelancer</span>
-          <ArrowRight className="h-4 w-4 text-white" />
-        </div>
+        {/* ── Hero body ─────────────────────────────────── */}
+        <div className="relative mx-auto max-w-[1280px] px-4 flex flex-col items-center gap-6 pt-12 pb-0 text-center lg:gap-10">
 
-        {/* ── Headline ──────────────────────────────────── */}
-        <div className="container mx-auto mt-10 px-4 text-center">
-          <h1 className="mx-auto max-w-4xl text-5xl font-bold leading-tight text-white md:text-6xl lg:text-7xl">
+          {/* Badge */}
+          <div className={cn(
+            "animate-appear opacity-0 [animation-delay:0ms]",
+            "flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 backdrop-blur-sm border border-white/10",
+          )}>
+            <Zap className="h-3.5 w-3.5 text-sky-400" />
+            <span className="text-sm font-medium text-white">Powered by Google Places — live business data</span>
+          </div>
+
+          {/* Headline */}
+          <h1
+            className={cn(
+              "animate-appear opacity-0 [animation-delay:150ms]",
+              "inline-block max-w-4xl",
+              "bg-gradient-to-b from-white via-white/90 to-white/50",
+              "bg-clip-text text-transparent",
+              "text-5xl font-bold tracking-tight sm:text-6xl md:text-7xl lg:text-8xl",
+              "leading-[1.05]",
+              "drop-shadow-[0_0_30px_rgba(56,189,248,0.15)]",
+            )}
+          >
             Find clients ready to{" "}
-            <span className="bg-gradient-to-r from-purple-400 via-pink-400 to-yellow-400 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-sky-400 via-cyan-300 to-blue-400 bg-clip-text text-transparent">
               buy your services
             </span>
           </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg text-gray-300 leading-relaxed">
+
+          {/* Description */}
+          <p
+            className={cn(
+              "animate-appear opacity-0 [animation-delay:300ms]",
+              "max-w-[560px]",
+              "text-base sm:text-lg md:text-xl",
+              "text-gray-400 font-medium leading-relaxed",
+            )}
+          >
             Search any industry and city. Get structured, verified business data —
-            names, phones, websites, emails and Google ratings — ready to export and outreach.
+            names, phones, emails, websites and Google ratings — ready to export and outreach.
           </p>
 
           {/* CTAs */}
-          <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
+          <div className="animate-appear opacity-0 [animation-delay:450ms] flex flex-wrap justify-center gap-4">
             <button
               onClick={() => document.getElementById("search-section")?.scrollIntoView({ behavior: "smooth" })}
-              className="h-12 rounded-full bg-white px-8 text-base font-semibold text-black hover:bg-white/90 transition-colors"
+              className="h-12 rounded-full bg-white px-8 text-sm font-semibold text-black hover:bg-white/90 transition-colors shadow-lg shadow-white/10"
             >
               Start Searching Free
             </button>
             <Link to="/dashboard">
-              <button className="h-12 rounded-full border border-gray-600 px-8 text-base font-medium text-white hover:bg-white/10 transition-colors">
+              <button className="h-12 rounded-full border border-gray-700 px-8 text-sm font-medium text-white hover:bg-white/10 transition-colors">
                 Open Dashboard
               </button>
             </Link>
           </div>
 
-          {/* ── Stats ─────────────────────────────────── */}
-          <div className="mx-auto mt-16 max-w-2xl grid grid-cols-2 sm:grid-cols-4 gap-6">
+          {/* Stats */}
+          <div className="animate-appear opacity-0 [animation-delay:600ms] w-full max-w-2xl grid grid-cols-2 sm:grid-cols-4 gap-6 pt-2">
             {stats.map(({ value, label }) => (
               <div key={label} className="text-center">
                 <p className="text-2xl font-bold text-white">{value}</p>
-                <p className="text-xs text-gray-400 mt-1">{label}</p>
+                <p className="text-xs text-gray-500 mt-1">{label}</p>
               </div>
             ))}
           </div>
 
-          {/* ── Hero image ────────────────────────────── */}
-          <div className="relative mx-auto my-16 w-full max-w-5xl">
-            <div className="absolute inset-0 rounded-xl bg-white blur-[8rem] opacity-10" />
-            <img
-              src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1920&q=80"
-              alt="Business leads dashboard"
-              className="relative w-full h-auto rounded-xl shadow-2xl border border-white/10 opacity-90"
-            />
-            {/* overlay gradient so bottom fades into page */}
-            <div className="absolute bottom-0 left-0 right-0 h-32 rounded-b-xl bg-gradient-to-t from-black to-transparent" />
+          {/* Mockup */}
+          <div className="w-full pt-10 px-0 sm:px-4 lg:px-8">
+            <Mockup
+              className={cn(
+                "animate-appear opacity-0 [animation-delay:700ms]",
+                "shadow-[0_0_80px_-12px_rgba(56,189,248,0.25)]",
+                "border-white/10",
+              )}
+            >
+              <img
+                src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1248&q=80"
+                alt="Lead finder dashboard showing verified business data"
+                width={1248}
+                height={765}
+                className="w-full h-auto"
+                loading="eager"
+                decoding="async"
+              />
+            </Mockup>
           </div>
         </div>
+
       </div>
     </div>
   );
