@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import {
   Globe, Phone, Star, Download, Mail, CheckCircle2,
-  Code2, Megaphone, Bot, PenTool, BarChart3, Smartphone,
+  Code2, Megaphone, Bot, BarChart3, Smartphone,
 } from "lucide-react";
 
 const freelancers = [
@@ -24,7 +24,7 @@ const dataPoints = [
 
 const LeadPreview = () => {
   return (
-    <section className="bg-white">
+    <section className="bg-background">
 
       {/* ── Who it's for ────────────────────────────────── */}
       <div className="container mx-auto max-w-6xl px-4 py-24" id="use-cases">
@@ -33,18 +33,18 @@ const LeadPreview = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
-          className="text-center mb-14"
+          className="mb-14 text-center"
         >
-          <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-3">Who it's for</p>
-          <h2 className="text-4xl font-bold text-foreground">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-brand">Who it's for</p>
+          <h2 className="text-4xl font-bold tracking-tight text-foreground">
             Built for every freelancer<br className="hidden sm:block" /> who sells to local businesses
           </h2>
-          <p className="mt-4 text-muted-foreground max-w-xl mx-auto">
-            Whatever your service, LeadHQ surfaces businesses that need exactly what you offer.
+          <p className="mx-auto mt-4 max-w-xl text-muted-foreground">
+            Whatever your service, AutoReach surfaces businesses that need exactly what you offer.
           </p>
         </motion.div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {freelancers.map(({ icon: Icon, title, desc }, i) => (
             <motion.div
               key={title}
@@ -52,38 +52,39 @@ const LeadPreview = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.4, delay: i * 0.07 }}
-              className="group rounded-2xl border bg-white p-6 hover:border-black hover:shadow-md transition-all"
+              className="group rounded-2xl border border-border bg-card p-6 transition-all hover:border-brand/40 hover:shadow-lg hover:shadow-brand/5"
             >
-              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-black text-white group-hover:scale-110 transition-transform">
+              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-b from-brand-foreground to-brand text-white shadow-lg shadow-brand/25 transition-transform group-hover:scale-110">
                 <Icon className="h-5 w-5" />
               </div>
-              <h3 className="font-semibold text-foreground mb-1">{title}</h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">{desc}</p>
+              <h3 className="mb-1 font-semibold text-foreground">{title}</h3>
+              <p className="text-sm leading-relaxed text-muted-foreground">{desc}</p>
             </motion.div>
           ))}
         </div>
       </div>
 
-      {/* ── What you get — dark strip ────────────────────── */}
-      <div className="bg-black" id="features">
-        <div className="container mx-auto max-w-6xl px-4 py-24">
+      {/* ── What you get ─────────────────────────────────── */}
+      <div className="relative overflow-hidden border-t border-border bg-muted/30" id="features">
+        <div className="pointer-events-none absolute left-1/2 top-0 h-64 w-[42rem] max-w-full -translate-x-1/2 rounded-[50%] bg-brand/10 blur-3xl" />
+        <div className="container relative mx-auto max-w-6xl px-4 py-24">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
-            className="text-center mb-14"
+            className="mb-14 text-center"
           >
-            <p className="text-xs font-semibold uppercase tracking-widest text-gray-400 mb-3">Structured data</p>
-            <h2 className="text-4xl font-bold text-white">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-brand">Structured data</p>
+            <h2 className="text-4xl font-bold tracking-tight text-foreground">
               Every field you need to<br className="hidden sm:block" /> close the deal
             </h2>
-            <p className="mt-4 text-gray-400 max-w-xl mx-auto">
-              No scraping, no guesswork. Verified data from Google Places — exported clean and ready to use.
+            <p className="mx-auto mt-4 max-w-xl text-muted-foreground">
+              No scraping, no guesswork. Verified data from Google Places, exported clean and ready to use.
             </p>
           </motion.div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {dataPoints.map(({ icon: Icon, label, sub }, i) => (
               <motion.div
                 key={label}
@@ -91,14 +92,14 @@ const LeadPreview = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.35, delay: i * 0.07 }}
-                className="flex items-start gap-4 rounded-2xl border border-white/10 bg-white/5 p-5 hover:bg-white/10 transition-colors"
+                className="flex items-start gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm transition-colors hover:border-brand/40"
               >
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10">
-                  <Icon className="h-5 w-5 text-white" />
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand">
+                  <Icon className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="font-semibold text-white">{label}</p>
-                  <p className="text-sm text-gray-400 mt-0.5">{sub}</p>
+                  <p className="font-semibold text-foreground">{label}</p>
+                  <p className="mt-0.5 text-sm text-muted-foreground">{sub}</p>
                 </div>
               </motion.div>
             ))}

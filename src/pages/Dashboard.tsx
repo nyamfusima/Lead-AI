@@ -34,8 +34,8 @@ import {
   Mail,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { API_URL } from "@/lib/api";
 
-const API_URL = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
 const STORAGE_KEY = "autoreach_saved_leads";
 
 interface SavedLead extends Lead {
@@ -72,7 +72,7 @@ const navItems: { id: NavTab; label: string; icon: React.ElementType }[] = [
 ];
 
 function StarRating({ rating, reviewCount }: { rating?: number | null; reviewCount?: number | null }) {
-  if (!rating) return <span className="text-xs text-muted-foreground">—</span>;
+  if (!rating) return <span className="text-xs text-muted-foreground">N/A</span>;
   const color =
     rating >= 4.5 ? "text-green-500" :
     rating >= 4.0 ? "text-amber-500" :
@@ -101,8 +101,8 @@ function Sidebar({
     <aside className="hidden md:flex flex-col w-56 shrink-0 border-r bg-card min-h-screen sticky top-0 h-screen">
       {/* Logo */}
       <div className="flex items-center gap-2.5 px-5 py-5 border-b">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
-          <Bot className="h-4 w-4 text-primary-foreground" />
+        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-b from-brand-foreground to-brand text-white shadow-lg shadow-brand/25">
+          <Bot className="h-4 w-4" />
         </div>
         <div className="leading-none">
           <p className="text-sm font-bold">AutoReach</p>
@@ -338,7 +338,7 @@ const Dashboard = () => {
           value={savedLeads.length}
           sub="stored in browser"
           icon={Bookmark}
-          beam={{ colorFrom: "#6366f1", colorTo: "#a855f7" }}
+          beam={{ colorFrom: "#0080ff", colorTo: "#66b3ff" }}
         />
         <StatCard
           label="High Opportunity"
@@ -483,14 +483,14 @@ const Dashboard = () => {
                     <TableCell className="text-sm py-3">
                       {lead.phone ? (
                         <a href={`tel:${lead.phone}`} className="hover:text-primary">{lead.phone}</a>
-                      ) : "—"}
+                      ) : "N/A"}
                     </TableCell>
                     <TableCell className="text-sm py-3">
                       {lead.email ? (
                         <a href={`mailto:${lead.email}`} className="hover:text-primary flex items-center gap-1 text-xs">
                           <Mail className="h-3 w-3 shrink-0" />{lead.email}
                         </a>
-                      ) : <span className="text-muted-foreground text-xs">—</span>}
+                      ) : <span className="text-muted-foreground text-xs">N/A</span>}
                     </TableCell>
                     <TableCell className="text-sm py-3">
                       {lead.website ? (
@@ -623,14 +623,14 @@ const Dashboard = () => {
                   <TableCell className="text-sm py-3">
                     {lead.phone ? (
                       <a href={`tel:${lead.phone}`} className="hover:text-primary">{lead.phone}</a>
-                    ) : "—"}
+                    ) : "N/A"}
                   </TableCell>
                   <TableCell className="text-sm py-3">
                     {lead.email ? (
                       <a href={`mailto:${lead.email}`} className="hover:text-primary flex items-center gap-1 text-xs">
                         <Mail className="h-3 w-3 shrink-0" />{lead.email}
                       </a>
-                    ) : <span className="text-muted-foreground text-xs">—</span>}
+                    ) : <span className="text-muted-foreground text-xs">N/A</span>}
                   </TableCell>
                   <TableCell className="text-sm py-3">
                     {lead.website ? (
@@ -683,8 +683,8 @@ const Dashboard = () => {
 
       {/* Mobile top bar */}
       <div className="md:hidden flex items-center gap-3 px-4 py-3 border-b w-full fixed top-0 z-40 bg-background">
-        <div className="flex h-7 w-7 items-center justify-center rounded-md bg-primary">
-          <Bot className="h-3.5 w-3.5 text-primary-foreground" />
+        <div className="flex h-7 w-7 items-center justify-center rounded-md bg-gradient-to-b from-brand-foreground to-brand text-white">
+          <Bot className="h-3.5 w-3.5" />
         </div>
         <span className="text-sm font-bold">AutoReach</span>
         <div className="flex gap-1 ml-auto">

@@ -29,7 +29,7 @@ interface ResultsTableProps {
 }
 
 function StarRating({ rating, reviewCount }: { rating?: number | null; reviewCount?: number | null }) {
-  if (!rating) return <span className="text-xs text-muted-foreground">—</span>;
+  if (!rating) return <span className="text-xs text-muted-foreground">N/A</span>;
 
   const color =
     rating >= 4.5 ? "text-green-500" :
@@ -134,7 +134,7 @@ const ResultsTable = ({ leads, onExportCSV }: ResultsTableProps) => {
                       {lead.phone}
                     </a>
                   ) : (
-                    <span className="text-muted-foreground">—</span>
+                    <span className="text-muted-foreground">N/A</span>
                   )}
                 </TableCell>
                 <TableCell className="text-sm py-3.5">

@@ -7,8 +7,8 @@ const Navbar = () => {
     <nav className="border-b bg-background/80 backdrop-blur-md sticky top-0 z-50">
       <div className="container mx-auto max-w-6xl px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
-            <Bot className="h-4 w-4 text-primary-foreground" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-b from-brand-foreground to-brand text-white shadow-lg shadow-brand/25">
+            <Bot className="h-4 w-4" />
           </div>
           <div className="flex flex-col leading-none">
             <span className="text-base font-bold text-foreground tracking-tight">AutoReach</span>

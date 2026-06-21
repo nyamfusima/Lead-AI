@@ -7,10 +7,9 @@ import { motion } from "framer-motion";
 interface SearchFormProps {
   onSearch: (industry: string, location: string) => void;
   isLoading: boolean;
-  dark?: boolean;
 }
 
-const SearchForm = ({ onSearch, isLoading, dark = false }: SearchFormProps) => {
+const SearchForm = ({ onSearch, isLoading }: SearchFormProps) => {
   const [industry, setIndustry] = useState("");
   const [location, setLocation] = useState("");
 
@@ -18,12 +17,6 @@ const SearchForm = ({ onSearch, isLoading, dark = false }: SearchFormProps) => {
     e.preventDefault();
     if (industry && location) onSearch(industry, location);
   };
-
-  const inputClass = dark
-    ? "h-12 bg-white/10 border-white/20 text-white placeholder:text-gray-500 focus-visible:ring-white/30"
-    : "h-12";
-
-  const labelClass = dark ? "text-gray-300" : "text-foreground";
 
   return (
     <motion.form
@@ -33,38 +26,37 @@ const SearchForm = ({ onSearch, isLoading, dark = false }: SearchFormProps) => {
       transition={{ duration: 0.4 }}
       className="w-full"
     >
-      <div className="grid md:grid-cols-2 gap-4 mb-4">
+      <div className="mb-4 grid gap-4 md:grid-cols-2">
         <div className="space-y-1.5">
-          <label className={`text-sm font-medium flex items-center gap-1.5 ${labelClass}`}>
-            <Briefcase className="h-3.5 w-3.5 opacity-60" />
+          <label className="flex items-center gap-1.5 text-sm font-medium text-foreground">
+            <Briefcase className="h-3.5 w-3.5 text-muted-foreground" />
             Industry
           </label>
           <Input
             placeholder="e.g. plumber, salon, dentist, restaurant"
             value={industry}
             onChange={(e) => setIndustry(e.target.value)}
-            className={inputClass}
+            className="h-12"
           />
         </div>
         <div className="space-y-1.5">
-          <label className={`text-sm font-medium flex items-center gap-1.5 ${labelClass}`}>
-            <MapPin className="h-3.5 w-3.5 opacity-60" />
+          <label className="flex items-center gap-1.5 text-sm font-medium text-foreground">
+            <MapPin className="h-3.5 w-3.5 text-muted-foreground" />
             City / Location
           </label>
           <Input
             placeholder="e.g. Cape Town, Johannesburg, Durban"
             value={location}
             onChange={(e) => setLocation(e.target.value)}
-            className={inputClass}
+            className="h-12"
           />
         </div>
       </div>
       <Button
         type="submit"
+        variant="gradient"
         disabled={isLoading || !industry || !location}
-        className={`w-full h-12 text-sm font-semibold ${dark ? "bg-white text-black hover:bg-white/90" : ""}`}
-        variant={dark ? "outline" : "default"}
-        style={dark ? { background: "white", color: "black" } : {}}
+        className="h-12 w-full text-sm font-semibold disabled:opacity-50"
       >
         {isLoading ? (
           <>

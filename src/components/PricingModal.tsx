@@ -87,7 +87,7 @@ const PricingModal = ({ open, onOpenChange }: PricingModalProps) => {
             >
               {plan.popular && (
                 <>
-                  <BorderBeam size={200} duration={10} colorFrom="#6366f1" colorTo="#a855f7" />
+                  <BorderBeam size={200} duration={10} colorFrom="#0080ff" colorTo="#66b3ff" />
                   <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
                     <Badge className="px-3 py-1 text-xs font-semibold shadow-sm">
                       Most Popular

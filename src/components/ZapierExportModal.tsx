@@ -62,7 +62,7 @@ const ZapierExportModal = ({ open, onOpenChange, leads }: ZapierExportModalProps
         mode: "no-cors",
         body: JSON.stringify({
           timestamp: new Date().toISOString(),
-          source: "Webwise LeadFinder",
+          source: "AutoReach",
           total_leads: leads.length,
           leads: leads.map(lead => ({
             business_name: lead.name,

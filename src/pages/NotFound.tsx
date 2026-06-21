@@ -1,5 +1,8 @@
-import { useLocation } from "react-router-dom";
+import { useLocation, Link } from "react-router-dom";
 import { useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { Glow } from "@/components/ui/glow";
+import { ArrowLeft, Bot } from "lucide-react";
 
 const NotFound = () => {
   const location = useLocation();
@@ -9,13 +12,33 @@ const NotFound = () => {
   }, [location.pathname]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-100">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">404</h1>
-        <p className="mb-4 text-xl text-gray-600">Oops! Page not found</p>
-        <a href="/" className="text-blue-500 underline hover:text-blue-700">
-          Return to Home
-        </a>
+    <div
+      className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4"
+      style={{ fontFamily: "'Poppins', sans-serif" }}
+    >
+      <div className="pointer-events-none absolute inset-0 z-0 bg-grid mask-radial-faded opacity-70" />
+      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+        <Glow variant="center" className="opacity-60" />
+      </div>
+
+      <div className="relative z-10 flex flex-col items-center text-center">
+        <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-b from-brand-foreground to-brand text-white shadow-lg shadow-brand/25">
+          <Bot className="h-6 w-6" />
+        </div>
+
+        <h1 className="bg-gradient-to-b from-foreground via-foreground/90 to-muted-foreground bg-clip-text text-7xl font-bold tracking-tight text-transparent sm:text-8xl">
+          404
+        </h1>
+        <p className="mt-4 max-w-md text-lg font-medium text-muted-foreground">
+          We couldn't find that page. It may have been moved or never existed.
+        </p>
+
+        <Link to="/" className="mt-8">
+          <Button variant="gradient" size="lg">
+            <ArrowLeft className="h-4 w-4" />
+            Back to home
+          </Button>
+        </Link>
       </div>
     </div>
   );

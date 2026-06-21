@@ -4,12 +4,12 @@ import SearchForm from "@/components/SearchForm";
 import LeadPreview from "@/components/LeadPreview";
 import ResultsTable, { Lead } from "@/components/ResultsTable";
 import PricingModal from "@/components/PricingModal";
+import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight, Sparkles, Bot } from "lucide-react";
 import { Link } from "react-router-dom";
-
-const API_URL = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
+import { API_URL } from "@/lib/api";
 
 interface SearchBusiness {
   business_name: string;
@@ -101,56 +101,61 @@ const Index = () => {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-background text-foreground">
 
-      {/* ── Hero (dark, full-screen with nav) ─────────────── */}
+      {/* ── Hero ──────────────────────────────────────────── */}
       <Hero />
 
       {/* ── Search section ────────────────────────────────── */}
-      <section id="search-section" className="bg-black border-t border-white/10">
+      <section id="search-section" className="relative overflow-hidden border-t border-border bg-muted/30">
         <div className="container mx-auto max-w-3xl px-4 py-20">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
-            className="text-center mb-10"
+            className="mb-10 text-center"
           >
-            <p className="text-xs font-semibold uppercase tracking-widest text-gray-500 mb-3">Free search</p>
-            <h2 className="text-3xl md:text-4xl font-bold text-white">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-brand">Free search</p>
+            <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
               Find your next client now
             </h2>
-            <p className="mt-3 text-gray-400 text-sm">
+            <p className="mt-3 text-sm text-muted-foreground">
               Enter an industry and city to pull up live business data.
             </p>
           </motion.div>
 
-          <SearchForm onSearch={handleSearch} isLoading={isLoading} dark />
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8"
+          >
+            <SearchForm onSearch={handleSearch} isLoading={isLoading} />
+          </motion.div>
         </div>
       </section>
 
       {/* ── Results ───────────────────────────────────────── */}
       {hasSearched && (
-        <section className="bg-gray-50 border-t">
+        <section className="border-t border-border bg-background">
           <div className="container mx-auto max-w-7xl px-4 py-12">
             <ResultsTable leads={leads} onExportCSV={handleExportCSV} />
 
             {leads.length > 0 && (
-              <div className="text-center mt-10">
-                <p className="text-sm text-muted-foreground mb-4">Want unlimited searches and saved leads?</p>
-                <div className="flex items-center justify-center gap-3 flex-wrap">
-                  <button
-                    onClick={() => setPricingOpen(true)}
-                    className="inline-flex items-center gap-2 h-11 rounded-full bg-black px-7 text-sm font-semibold text-white hover:bg-black/80 transition-colors"
-                  >
+              <div className="mt-10 text-center">
+                <p className="mb-4 text-sm text-muted-foreground">Want unlimited searches and saved leads?</p>
+                <div className="flex flex-wrap items-center justify-center gap-3">
+                  <Button variant="gradient" size="lg" className="rounded-full" onClick={() => setPricingOpen(true)}>
                     <Sparkles className="h-4 w-4" />
                     View pricing
-                  </button>
+                  </Button>
                   <Link to="/dashboard">
-                    <button className="inline-flex items-center gap-2 h-11 rounded-full border border-gray-300 px-7 text-sm font-medium text-foreground hover:bg-gray-100 transition-colors">
+                    <Button variant="outline" size="lg" className="rounded-full">
                       Save these leads
                       <ArrowRight className="h-4 w-4" />
-                    </button>
+                    </Button>
                   </Link>
                 </div>
               </div>
@@ -163,50 +168,54 @@ const Index = () => {
       <LeadPreview />
 
       {/* ── Bottom CTA ────────────────────────────────────── */}
-      <section className="bg-black border-t border-white/10" id="pricing">
-        <div className="container mx-auto max-w-4xl px-4 py-28 text-center">
+      <section className="relative overflow-hidden border-t border-border bg-muted/30" id="pricing">
+        {/* brand glow */}
+        <div className="pointer-events-none absolute left-1/2 top-0 h-64 w-[42rem] max-w-full -translate-x-1/2 rounded-[50%] bg-brand/10 blur-3xl" />
+        <div className="container relative mx-auto max-w-4xl px-4 py-28 text-center">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
           >
-            {/* gradient blobs for CTA */}
-            <div className="pointer-events-none absolute left-1/2 -translate-x-1/2 -mt-16 blur-3xl w-[40rem] h-32 bg-gradient-to-r from-purple-600/40 to-pink-600/40 rounded-full" />
-            <p className="text-xs font-semibold uppercase tracking-widest text-gray-500 mb-4">Get started</p>
-            <h2 className="text-4xl md:text-5xl font-bold text-white mb-5">
+            <p className="mb-4 text-xs font-semibold uppercase tracking-widest text-brand">Get started</p>
+            <h2 className="mb-5 bg-gradient-to-b from-foreground via-foreground/90 to-muted-foreground bg-clip-text text-4xl font-bold tracking-tight text-transparent md:text-5xl">
               Stop hunting for leads.<br />Let data do the work.
             </h2>
-            <p className="text-gray-400 max-w-xl mx-auto mb-10">
+            <p className="mx-auto mb-10 max-w-xl text-muted-foreground">
               Every search returns structured, verified business data. Pick an industry, pick a city, start closing.
             </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <button
+            <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
+              <Button
+                variant="gradient"
+                size="lg"
                 onClick={() => document.getElementById("search-section")?.scrollIntoView({ behavior: "smooth" })}
-                className="h-12 rounded-full bg-white px-8 text-sm font-semibold text-black hover:bg-white/90 transition-colors"
               >
                 Search free leads
-              </button>
-              <button
-                onClick={() => setPricingOpen(true)}
-                className="h-12 rounded-full border border-gray-700 px-8 text-sm font-medium text-white hover:bg-white/10 transition-colors"
-              >
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+              <Button variant="outline" size="lg" onClick={() => setPricingOpen(true)}>
                 View pricing plans
-              </button>
+              </Button>
             </div>
           </motion.div>
         </div>
       </section>
 
       {/* ── Footer ────────────────────────────────────────── */}
-      <footer className="bg-black border-t border-white/10">
-        <div className="container mx-auto max-w-6xl px-4 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-sm text-gray-600">© 2025 LeadHQ. All rights reserved.</p>
-          <div className="flex items-center gap-6 text-sm text-gray-600">
-            <a href="#use-cases" className="hover:text-gray-400 transition-colors">Use Cases</a>
-            <a href="#features" className="hover:text-gray-400 transition-colors">Features</a>
-            <button onClick={() => setPricingOpen(true)} className="hover:text-gray-400 transition-colors">Pricing</button>
-            <Link to="/dashboard" className="hover:text-gray-400 transition-colors">Dashboard</Link>
+      <footer className="border-t border-border bg-background">
+        <div className="container mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 sm:flex-row">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-b from-brand-foreground to-brand text-white">
+              <Bot className="h-4 w-4" />
+            </div>
+            <p className="text-sm text-muted-foreground">© 2025 AutoReach. All rights reserved.</p>
+          </div>
+          <div className="flex items-center gap-6 text-sm text-muted-foreground">
+            <a href="#use-cases" className="transition-colors hover:text-foreground">Use Cases</a>
+            <a href="#features" className="transition-colors hover:text-foreground">Features</a>
+            <button onClick={() => setPricingOpen(true)} className="transition-colors hover:text-foreground">Pricing</button>
+            <Link to="/dashboard" className="transition-colors hover:text-foreground">Dashboard</Link>
           </div>
         </div>
       </footer>
