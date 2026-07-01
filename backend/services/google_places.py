@@ -69,7 +69,7 @@ async def place_details(client: httpx.AsyncClient, place_id: str) -> Dict[str, A
 
     params = {
         "place_id": place_id,
-        "fields": "name,formatted_phone_number,formatted_address,website,rating,user_ratings_total",
+        "fields": "name,formatted_phone_number,international_phone_number,formatted_address,website,rating,user_ratings_total",
         "key": API_KEY,
     }
 
@@ -141,6 +141,7 @@ async def search_businesses(industry: str, location: str, limit: int = 40) -> Li
             "place_id": r.get("place_id"),
             "business_name": details.get("name") or r.get("name"),
             "phone": details.get("formatted_phone_number"),
+            "phone_intl": details.get("international_phone_number"),
             "address": details.get("formatted_address") or r.get("formatted_address"),
             "website": details.get("website"),
             "has_website": bool(details.get("website")),

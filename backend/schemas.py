@@ -16,6 +16,7 @@ class Business(BaseModel):
     place_id: Optional[str] = None
     business_name: str
     phone: Optional[str] = None
+    phone_intl: Optional[str] = None
     address: Optional[str] = None
     website: Optional[str] = None
     email: Optional[str] = None
@@ -71,6 +72,21 @@ class ReviewsSummaryRequest(BaseModel):
 class ReviewsSummaryResponse(BaseModel):
     summary: str
     themes: List[str]
+    model: str
+
+
+class WhatsAppRequest(BaseModel):
+    business_name: str
+    place_id: Optional[str] = None
+    industry: Optional[str] = None
+    location: Optional[str] = None
+    service_offered: Optional[str] = None
+    reviews: Optional[List[Review]] = None
+
+
+class WhatsAppResponse(BaseModel):
+    business_name: str
+    message: str
     model: str
 
 

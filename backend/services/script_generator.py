@@ -103,6 +103,48 @@ async def _claude_json(system: str, user_message: str, max_tokens: int) -> Dict[
         raise RuntimeError("The model returned an unexpected response. Please try again.") from e
 
 
+_WHATSAPP_SYSTEM_PROMPT = """\
+You write short, friendly WhatsApp cold-outreach messages for a freelancer or \
+agency reaching out to a local business.
+
+The message must:
+- Be SHORT — 2 to 4 sentences, the way a real person texts on WhatsApp (not a formal email).
+- Open warmly and get to the point fast; no "Dear Sir/Madam" and no big paragraphs.
+- Personalise to the business and the service offered. If negative-review pain \
+points are provided, gently reference the underlying problem as something you can \
+help fix — never quote a reviewer or shame the business.
+- End with one low-friction question that invites a reply (e.g. "would it be okay \
+if I sent a quick example?").
+- At most one tasteful emoji, and only if it fits. No hashtags, no links.
+
+Respond with ONLY a single JSON object — no markdown, no code fences — matching:
+{"message": "string"}
+"""
+
+
+async def generate_whatsapp_message(
+    business_name: str,
+    industry: Optional[str] = None,
+    location: Optional[str] = None,
+    service_offered: Optional[str] = None,
+    negative_reviews: Optional[List[Dict[str, Any]]] = None,
+) -> Dict[str, Any]:
+    """Generate a short, personalised WhatsApp opener for a lead."""
+    lines = [f"Target business: {business_name}"]
+    if industry:
+        lines.append(f"Industry: {industry}")
+    if location:
+        lines.append(f"Location: {location}")
+    lines.append(f"Service the freelancer offers: {service_offered or 'general digital services'}")
+    if negative_reviews:
+        lines.append("")
+        lines.append("Negative-review pain points (for subtle personalisation):")
+        lines.append(_build_reviews_block(negative_reviews))
+
+    data = await _claude_json(_WHATSAPP_SYSTEM_PROMPT, "\n".join(lines), max_tokens=600)
+    return {"message": str(data.get("message") or "")}
+
+
 async def summarize_reviews(
     business_name: str, reviews: List[Dict[str, Any]]
 ) -> Dict[str, Any]:

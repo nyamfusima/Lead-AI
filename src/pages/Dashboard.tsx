@@ -17,6 +17,7 @@ import SearchForm from "@/components/SearchForm";
 import ZapierExportModal from "@/components/ZapierExportModal";
 import ScriptModal, { ScriptLead } from "@/components/ScriptModal";
 import ReviewsModal from "@/components/ReviewsModal";
+import WhatsAppModal from "@/components/WhatsAppModal";
 import LeadFilters, { LeadFilterState, defaultLeadFilters, applyLeadFilters } from "@/components/LeadFilters";
 import { useToast } from "@/hooks/use-toast";
 import { Lead } from "@/components/ResultsTable";
@@ -37,6 +38,7 @@ import {
   Mail,
   Phone,
   Frown,
+  MessageCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { API_URL } from "@/lib/api";
@@ -55,6 +57,7 @@ interface SearchBusiness {
   business_name: string;
   address: string | null;
   phone: string | null;
+  phone_intl?: string | null;
   website: string | null;
   email: string | null;
   has_website: boolean;
@@ -172,16 +175,20 @@ function StatCard({
   beam?: { colorFrom: string; colorTo: string };
 }) {
   return (
-    <Card className="relative overflow-hidden">
+    <Card className="relative overflow-hidden transition-shadow hover:shadow-lg hover:shadow-brand/5">
       {beam && <BorderBeam size={160} duration={12} colorFrom={beam.colorFrom} colorTo={beam.colorTo} />}
       <CardHeader className="pb-2 flex flex-row items-center justify-between">
         <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
           {label}
         </CardTitle>
-        <Icon className="h-4 w-4 text-muted-foreground" />
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-b from-brand-foreground to-brand text-white shadow-lg shadow-brand/25">
+          <Icon className="h-4 w-4" />
+        </span>
       </CardHeader>
       <CardContent>
-        <p className="text-3xl font-bold">{value}</p>
+        <p className="bg-gradient-to-b from-foreground to-muted-foreground bg-clip-text text-4xl font-bold text-transparent">
+          {value}
+        </p>
         {sub && <p className="text-xs text-muted-foreground mt-1">{sub}</p>}
       </CardContent>
     </Card>
@@ -203,6 +210,8 @@ const Dashboard = () => {
   const [scriptOpen, setScriptOpen] = useState(false);
   const [reviewsLead, setReviewsLead] = useState<ScriptLead | null>(null);
   const [reviewsOpen, setReviewsOpen] = useState(false);
+  const [whatsappLead, setWhatsappLead] = useState<ScriptLead | null>(null);
+  const [whatsappOpen, setWhatsappOpen] = useState(false);
   const [filters, setFilters] = useState<LeadFilterState>(defaultLeadFilters);
 
   const filteredResults = applyLeadFilters(searchResults, filters);
@@ -210,6 +219,8 @@ const Dashboard = () => {
   const toScriptLead = (lead: Lead): ScriptLead => ({
     name: lead.name,
     placeId: lead.placeId,
+    phone: lead.phone,
+    phoneIntl: lead.phoneIntl,
     industry: lastQuery?.industry,
     location: lastQuery?.location,
   });
@@ -222,6 +233,11 @@ const Dashboard = () => {
   const openReviews = (lead: Lead) => {
     setReviewsLead(toScriptLead(lead));
     setReviewsOpen(true);
+  };
+
+  const openWhatsApp = (lead: Lead) => {
+    setWhatsappLead(toScriptLead(lead));
+    setWhatsappOpen(true);
   };
 
   // Load saved leads from localStorage
@@ -267,6 +283,7 @@ const Dashboard = () => {
         rating: b.rating ?? null,
         reviewCount: b.review_count ?? null,
         placeId: b.place_id ?? null,
+        phoneIntl: b.phone_intl ?? null,
       }));
 
       setSearchResults(leads);
@@ -359,7 +376,9 @@ const Dashboard = () => {
   const OverviewTab = () => (
     <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
       <div className="mb-8">
-        <h1 className="text-2xl font-bold">Good to have you back</h1>
+        <h1 className="text-3xl font-bold tracking-tight bg-gradient-to-b from-foreground to-muted-foreground bg-clip-text text-transparent">
+          Good to have you back
+        </h1>
         <p className="text-sm text-muted-foreground mt-1">Here's a snapshot of your prospecting activity</p>
       </div>
 
@@ -556,33 +575,34 @@ const Dashboard = () => {
                       )}
                     </TableCell>
                     <TableCell className="py-3 text-right whitespace-nowrap">
-                      <div className="flex items-center justify-end gap-2">
+                      <div className="flex items-center justify-end gap-1.5">
                         <Button
-                          size="sm"
-                          variant="outline"
-                          className="gap-1.5 h-8 text-xs border-amber-300 text-amber-600 hover:bg-amber-50"
+                          size="icon" variant="outline" title="View negative reviews"
+                          className="h-8 w-8 border-amber-300 text-amber-600 hover:bg-amber-50"
                           onClick={() => openReviews(lead)}
                         >
-                          <Frown className="h-3.5 w-3.5" />
-                          Reviews
+                          <Frown className="h-4 w-4" />
                         </Button>
                         <Button
-                          size="sm"
-                          variant="outline"
-                          className="gap-1.5 h-8 text-xs border-brand/40 text-brand hover:bg-brand/5"
+                          size="icon" variant="outline" title="WhatsApp message"
+                          className="h-8 w-8 border-[#25D366]/50 text-[#128C7E] hover:bg-[#25D366]/10"
+                          onClick={() => openWhatsApp(lead)}
+                        >
+                          <MessageCircle className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          size="icon" variant="outline" title="Cold-call script"
+                          className="h-8 w-8 border-brand/40 text-brand hover:bg-brand/5"
                           onClick={() => openScript(lead)}
                         >
-                          <Phone className="h-3.5 w-3.5" />
-                          Script
+                          <Phone className="h-4 w-4" />
                         </Button>
                         <Button
-                          size="sm"
-                          variant="outline"
-                          className="gap-1.5 h-8 text-xs"
+                          size="icon" variant="default" title="Save lead"
+                          className="h-8 w-8"
                           onClick={() => handleSaveLead(lead)}
                         >
-                          <Save className="h-3.5 w-3.5" />
-                          Save
+                          <Save className="h-4 w-4" />
                         </Button>
                       </div>
                     </TableCell>
@@ -779,6 +799,7 @@ const Dashboard = () => {
 
       <ScriptModal open={scriptOpen} onOpenChange={setScriptOpen} lead={scriptLead} />
       <ReviewsModal open={reviewsOpen} onOpenChange={setReviewsOpen} lead={reviewsLead} />
+      <WhatsAppModal open={whatsappOpen} onOpenChange={setWhatsappOpen} lead={whatsappLead} />
     </div>
   );
 };

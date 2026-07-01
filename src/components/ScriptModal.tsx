@@ -19,6 +19,8 @@ import {
 export interface ScriptLead {
   name: string;
   placeId?: string | null;
+  phone?: string | null;
+  phoneIntl?: string | null;
   industry?: string;
   location?: string;
 }

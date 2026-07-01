@@ -6,6 +6,7 @@ import ResultsTable, { Lead } from "@/components/ResultsTable";
 import PricingModal from "@/components/PricingModal";
 import ScriptModal, { ScriptLead } from "@/components/ScriptModal";
 import ReviewsModal from "@/components/ReviewsModal";
+import WhatsAppModal from "@/components/WhatsAppModal";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
@@ -18,6 +19,7 @@ interface SearchBusiness {
   business_name: string;
   address: string | null;
   phone: string | null;
+  phone_intl?: string | null;
   website: string | null;
   email: string | null;
   has_website: boolean;
@@ -40,11 +42,15 @@ const Index = () => {
   const [scriptOpen, setScriptOpen] = useState(false);
   const [reviewsLead, setReviewsLead] = useState<ScriptLead | null>(null);
   const [reviewsOpen, setReviewsOpen] = useState(false);
+  const [whatsappLead, setWhatsappLead] = useState<ScriptLead | null>(null);
+  const [whatsappOpen, setWhatsappOpen] = useState(false);
   const { toast } = useToast();
 
   const toScriptLead = (lead: Lead): ScriptLead => ({
     name: lead.name,
     placeId: lead.placeId,
+    phone: lead.phone,
+    phoneIntl: lead.phoneIntl,
     industry: lastQuery?.industry,
     location: lastQuery?.location,
   });
@@ -57,6 +63,11 @@ const Index = () => {
   const openReviews = (lead: Lead) => {
     setReviewsLead(toScriptLead(lead));
     setReviewsOpen(true);
+  };
+
+  const openWhatsApp = (lead: Lead) => {
+    setWhatsappLead(toScriptLead(lead));
+    setWhatsappOpen(true);
   };
 
   const handleSearch = async (industry: string, location: string) => {
@@ -89,6 +100,7 @@ const Index = () => {
         rating: b.rating ?? null,
         reviewCount: b.review_count ?? null,
         placeId: b.place_id ?? null,
+        phoneIntl: b.phone_intl ?? null,
       }));
 
       setLeads(transformedLeads);
@@ -168,7 +180,7 @@ const Index = () => {
       {hasSearched && (
         <section className="border-t border-border bg-background">
           <div className="container mx-auto max-w-7xl px-4 py-12">
-            <ResultsTable leads={leads} onExportCSV={handleExportCSV} onGenerateScript={openScript} onViewReviews={openReviews} />
+            <ResultsTable leads={leads} onExportCSV={handleExportCSV} onGenerateScript={openScript} onViewReviews={openReviews} onWhatsApp={openWhatsApp} />
 
             {leads.length > 0 && (
               <div className="mt-10 text-center">
@@ -251,6 +263,7 @@ const Index = () => {
 
       <ScriptModal open={scriptOpen} onOpenChange={setScriptOpen} lead={scriptLead} />
       <ReviewsModal open={reviewsOpen} onOpenChange={setReviewsOpen} lead={reviewsLead} />
+      <WhatsAppModal open={whatsappOpen} onOpenChange={setWhatsappOpen} lead={whatsappLead} />
     </div>
   );
 };

@@ -9,13 +9,14 @@ import {
 } from "@/components/ui/table";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Download, Globe, PhoneCall, Star, ExternalLink, Mail, Phone, Frown } from "lucide-react";
+import { Download, Globe, PhoneCall, Star, ExternalLink, Mail, Phone, Frown, MessageCircle } from "lucide-react";
 import { motion } from "framer-motion";
 
 export interface Lead {
   name: string;
   address: string;
   phone: string;
+  phoneIntl?: string | null;
   hasWebsite: boolean;
   website?: string | null;
   email?: string | null;
@@ -29,6 +30,7 @@ interface ResultsTableProps {
   onExportCSV: () => void;
   onGenerateScript?: (lead: Lead) => void;
   onViewReviews?: (lead: Lead) => void;
+  onWhatsApp?: (lead: Lead) => void;
 }
 
 function StarRating({ rating, reviewCount }: { rating?: number | null; reviewCount?: number | null }) {
@@ -67,8 +69,8 @@ function OpportunityBadge({ hasWebsite }: { hasWebsite: boolean }) {
   );
 }
 
-const ResultsTable = ({ leads, onExportCSV, onGenerateScript, onViewReviews }: ResultsTableProps) => {
-  const hasActions = Boolean(onGenerateScript || onViewReviews);
+const ResultsTable = ({ leads, onExportCSV, onGenerateScript, onViewReviews, onWhatsApp }: ResultsTableProps) => {
+  const hasActions = Boolean(onGenerateScript || onViewReviews || onWhatsApp);
   if (leads.length === 0) return null;
 
   const highOpportunity = leads.filter((l) => !l.hasWebsite).length;
@@ -175,27 +177,32 @@ const ResultsTable = ({ leads, onExportCSV, onGenerateScript, onViewReviews }: R
                 </TableCell>
                 {hasActions && (
                   <TableCell className="py-3.5 text-right">
-                    <div className="flex items-center justify-end gap-2">
+                    <div className="flex items-center justify-end gap-1.5">
                       {onViewReviews && (
                         <Button
-                          size="sm"
-                          variant="outline"
-                          className="gap-1.5 h-8 text-xs border-amber-300 text-amber-600 hover:bg-amber-50"
+                          size="icon" variant="outline" title="View negative reviews"
+                          className="h-8 w-8 border-amber-300 text-amber-600 hover:bg-amber-50"
                           onClick={() => onViewReviews(lead)}
                         >
-                          <Frown className="h-3.5 w-3.5" />
-                          Reviews
+                          <Frown className="h-4 w-4" />
+                        </Button>
+                      )}
+                      {onWhatsApp && (
+                        <Button
+                          size="icon" variant="outline" title="WhatsApp message"
+                          className="h-8 w-8 border-[#25D366]/50 text-[#128C7E] hover:bg-[#25D366]/10"
+                          onClick={() => onWhatsApp(lead)}
+                        >
+                          <MessageCircle className="h-4 w-4" />
                         </Button>
                       )}
                       {onGenerateScript && (
                         <Button
-                          size="sm"
-                          variant="outline"
-                          className="gap-1.5 h-8 text-xs border-brand/40 text-brand hover:bg-brand/5"
+                          size="icon" variant="outline" title="Cold-call script"
+                          className="h-8 w-8 border-brand/40 text-brand hover:bg-brand/5"
                           onClick={() => onGenerateScript(lead)}
                         >
-                          <Phone className="h-3.5 w-3.5" />
-                          Script
+                          <Phone className="h-4 w-4" />
                         </Button>
                       )}
                     </div>
