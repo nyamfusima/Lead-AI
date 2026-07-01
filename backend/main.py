@@ -8,6 +8,8 @@ load_dotenv()
 
 from .routers import search as search_router
 from .routers import webhooks as webhooks_router
+from .routers import script as script_router
+from .routers import reviews as reviews_router
 
 logging.basicConfig(level=logging.INFO)
 
@@ -31,6 +33,8 @@ app.add_middleware(
 # Include routers
 app.include_router(search_router.router)
 app.include_router(webhooks_router.router)
+app.include_router(script_router.router)
+app.include_router(reviews_router.router)
 
 
 @app.get("/")

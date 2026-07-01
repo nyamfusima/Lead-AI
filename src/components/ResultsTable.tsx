@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/table";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Download, Globe, PhoneCall, Star, ExternalLink, Mail } from "lucide-react";
+import { Download, Globe, PhoneCall, Star, ExternalLink, Mail, Phone, Frown } from "lucide-react";
 import { motion } from "framer-motion";
 
 export interface Lead {
@@ -21,11 +21,14 @@ export interface Lead {
   email?: string | null;
   rating?: number | null;
   reviewCount?: number | null;
+  placeId?: string | null;
 }
 
 interface ResultsTableProps {
   leads: Lead[];
   onExportCSV: () => void;
+  onGenerateScript?: (lead: Lead) => void;
+  onViewReviews?: (lead: Lead) => void;
 }
 
 function StarRating({ rating, reviewCount }: { rating?: number | null; reviewCount?: number | null }) {
@@ -64,7 +67,8 @@ function OpportunityBadge({ hasWebsite }: { hasWebsite: boolean }) {
   );
 }
 
-const ResultsTable = ({ leads, onExportCSV }: ResultsTableProps) => {
+const ResultsTable = ({ leads, onExportCSV, onGenerateScript, onViewReviews }: ResultsTableProps) => {
+  const hasActions = Boolean(onGenerateScript || onViewReviews);
   if (leads.length === 0) return null;
 
   const highOpportunity = leads.filter((l) => !l.hasWebsite).length;
@@ -109,6 +113,7 @@ const ResultsTable = ({ leads, onExportCSV }: ResultsTableProps) => {
                 <span className="flex items-center gap-1.5"><Star className="h-3.5 w-3.5" />Rating</span>
               </TableHead>
               <TableHead className="font-semibold">Opportunity</TableHead>
+              {hasActions && <TableHead />}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -168,6 +173,34 @@ const ResultsTable = ({ leads, onExportCSV }: ResultsTableProps) => {
                 <TableCell className="py-3.5">
                   <OpportunityBadge hasWebsite={lead.hasWebsite} />
                 </TableCell>
+                {hasActions && (
+                  <TableCell className="py-3.5 text-right">
+                    <div className="flex items-center justify-end gap-2">
+                      {onViewReviews && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="gap-1.5 h-8 text-xs border-amber-300 text-amber-600 hover:bg-amber-50"
+                          onClick={() => onViewReviews(lead)}
+                        >
+                          <Frown className="h-3.5 w-3.5" />
+                          Reviews
+                        </Button>
+                      )}
+                      {onGenerateScript && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="gap-1.5 h-8 text-xs border-brand/40 text-brand hover:bg-brand/5"
+                          onClick={() => onGenerateScript(lead)}
+                        >
+                          <Phone className="h-3.5 w-3.5" />
+                          Script
+                        </Button>
+                      )}
+                    </div>
+                  </TableCell>
+                )}
               </motion.tr>
             ))}
           </TableBody>

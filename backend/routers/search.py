@@ -20,9 +20,14 @@ def get_current_user(authorization: Optional[str] = Header(None)):
 
 
 @router.get("/search", response_model=SearchResponse)
-async def search(industry: str = Query(...), location: str = Query(...), _user: dict = Depends(get_current_user)):
+async def search(
+    industry: str = Query(...),
+    location: str = Query(...),
+    limit: int = Query(40, ge=1, le=60),
+    _user: dict = Depends(get_current_user),
+):
     try:
-        businesses = await search_businesses(industry, location)
+        businesses = await search_businesses(industry, location, limit=limit)
     except RuntimeError as e:
         raise HTTPException(status_code=502, detail=str(e))
 

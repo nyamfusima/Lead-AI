@@ -13,6 +13,7 @@ class AuthVerifyResponse(BaseModel):
 
 
 class Business(BaseModel):
+    place_id: Optional[str] = None
     business_name: str
     phone: Optional[str] = None
     address: Optional[str] = None
@@ -26,6 +27,51 @@ class Business(BaseModel):
 class SearchResponse(BaseModel):
     count: int
     results: List[Business]
+
+
+class Review(BaseModel):
+    author: Optional[str] = None
+    rating: Optional[int] = None
+    text: str
+    relative_time: Optional[str] = None
+
+
+class ScriptRequest(BaseModel):
+    business_name: str
+    place_id: Optional[str] = Field(None, description="Google place_id; used to fetch reviews when `reviews` is not supplied")
+    industry: Optional[str] = None
+    location: Optional[str] = None
+    service_offered: Optional[str] = Field(None, description="What the freelancer/agency sells, e.g. 'website design'")
+    reviews: Optional[List[Review]] = Field(None, description="Pre-fetched reviews; if omitted, fetched via place_id")
+
+
+class ScriptResponse(BaseModel):
+    business_name: str
+    pain_points: List[str]
+    opening_line: str
+    script: str
+    objection_responses: List[str]
+    negative_reviews_used: List[Review]
+    model: str
+
+
+class ReviewsResponse(BaseModel):
+    business_name: Optional[str] = None
+    rating: Optional[float] = None
+    review_count: Optional[int] = None
+    reviews: List[Review]
+    negative_reviews: List[Review]
+
+
+class ReviewsSummaryRequest(BaseModel):
+    business_name: str
+    reviews: List[Review]
+
+
+class ReviewsSummaryResponse(BaseModel):
+    summary: str
+    themes: List[str]
+    model: str
 
 
 class Lead(BaseModel):

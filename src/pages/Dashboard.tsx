@@ -15,6 +15,9 @@ import {
 } from "@/components/ui/table";
 import SearchForm from "@/components/SearchForm";
 import ZapierExportModal from "@/components/ZapierExportModal";
+import ScriptModal, { ScriptLead } from "@/components/ScriptModal";
+import ReviewsModal from "@/components/ReviewsModal";
+import LeadFilters, { LeadFilterState, defaultLeadFilters, applyLeadFilters } from "@/components/LeadFilters";
 import { useToast } from "@/hooks/use-toast";
 import { Lead } from "@/components/ResultsTable";
 import {
@@ -32,6 +35,8 @@ import {
   ExternalLink,
   Star,
   Mail,
+  Phone,
+  Frown,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { API_URL } from "@/lib/api";
@@ -46,6 +51,7 @@ interface SavedLead extends Lead {
 }
 
 interface SearchBusiness {
+  place_id?: string | null;
   business_name: string;
   address: string | null;
   phone: string | null;
@@ -193,6 +199,30 @@ const Dashboard = () => {
   const [lastQuery, setLastQuery] = useState<{ industry: string; location: string } | null>(null);
   const [showExportModal, setShowExportModal] = useState(false);
   const [sessionSearchCount, setSessionSearchCount] = useState(0);
+  const [scriptLead, setScriptLead] = useState<ScriptLead | null>(null);
+  const [scriptOpen, setScriptOpen] = useState(false);
+  const [reviewsLead, setReviewsLead] = useState<ScriptLead | null>(null);
+  const [reviewsOpen, setReviewsOpen] = useState(false);
+  const [filters, setFilters] = useState<LeadFilterState>(defaultLeadFilters);
+
+  const filteredResults = applyLeadFilters(searchResults, filters);
+
+  const toScriptLead = (lead: Lead): ScriptLead => ({
+    name: lead.name,
+    placeId: lead.placeId,
+    industry: lastQuery?.industry,
+    location: lastQuery?.location,
+  });
+
+  const openScript = (lead: Lead) => {
+    setScriptLead(toScriptLead(lead));
+    setScriptOpen(true);
+  };
+
+  const openReviews = (lead: Lead) => {
+    setReviewsLead(toScriptLead(lead));
+    setReviewsOpen(true);
+  };
 
   // Load saved leads from localStorage
   useEffect(() => {
@@ -214,7 +244,7 @@ const Dashboard = () => {
     setLastQuery({ industry, location });
 
     try {
-      const url = `${API_URL}/search?industry=${encodeURIComponent(industry)}&location=${encodeURIComponent(location)}`;
+      const url = `${API_URL}/search?industry=${encodeURIComponent(industry)}&location=${encodeURIComponent(location)}&limit=40`;
       const res = await fetch(url, {
         method: "GET",
         headers: {
@@ -236,6 +266,7 @@ const Dashboard = () => {
         hasWebsite: b.has_website,
         rating: b.rating ?? null,
         reviewCount: b.review_count ?? null,
+        placeId: b.place_id ?? null,
       }));
 
       setSearchResults(leads);
@@ -425,8 +456,10 @@ const Dashboard = () => {
           transition={{ duration: 0.3 }}
           className="mt-8"
         >
+          <LeadFilters value={filters} onChange={setFilters} total={searchResults.length} shown={filteredResults.length} />
+
           <div className="flex items-center justify-between mb-4">
-            <p className="text-sm font-medium">{searchResults.length} results</p>
+            <p className="text-sm font-medium">{filteredResults.length} results</p>
             <div className="flex gap-2">
               <Button
                 size="sm"
@@ -467,11 +500,18 @@ const Dashboard = () => {
                     <span className="flex items-center gap-1.5"><Star className="h-3.5 w-3.5" />Rating</span>
                   </TableHead>
                   <TableHead className="font-semibold">Opportunity</TableHead>
-                  <TableHead />
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {searchResults.map((lead, i) => (
+                {filteredResults.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={7} className="py-10 text-center text-sm text-muted-foreground">
+                      No leads match these filters.
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  filteredResults.map((lead, i) => (
                   <motion.tr
                     key={i}
                     initial={{ opacity: 0, x: -10 }}
@@ -487,8 +527,8 @@ const Dashboard = () => {
                     </TableCell>
                     <TableCell className="text-sm py-3">
                       {lead.email ? (
-                        <a href={`mailto:${lead.email}`} className="hover:text-primary flex items-center gap-1 text-xs">
-                          <Mail className="h-3 w-3 shrink-0" />{lead.email}
+                        <a href={`mailto:${lead.email}`} className="hover:text-primary flex items-center gap-1 text-xs max-w-[180px]">
+                          <Mail className="h-3 w-3 shrink-0" /><span className="min-w-0 truncate">{lead.email}</span>
                         </a>
                       ) : <span className="text-muted-foreground text-xs">N/A</span>}
                     </TableCell>
@@ -515,19 +555,40 @@ const Dashboard = () => {
                         </Badge>
                       )}
                     </TableCell>
-                    <TableCell className="py-3 text-right">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="gap-1.5 h-8 text-xs"
-                        onClick={() => handleSaveLead(lead)}
-                      >
-                        <Save className="h-3.5 w-3.5" />
-                        Save
-                      </Button>
+                    <TableCell className="py-3 text-right whitespace-nowrap">
+                      <div className="flex items-center justify-end gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="gap-1.5 h-8 text-xs border-amber-300 text-amber-600 hover:bg-amber-50"
+                          onClick={() => openReviews(lead)}
+                        >
+                          <Frown className="h-3.5 w-3.5" />
+                          Reviews
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="gap-1.5 h-8 text-xs border-brand/40 text-brand hover:bg-brand/5"
+                          onClick={() => openScript(lead)}
+                        >
+                          <Phone className="h-3.5 w-3.5" />
+                          Script
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="gap-1.5 h-8 text-xs"
+                          onClick={() => handleSaveLead(lead)}
+                        >
+                          <Save className="h-3.5 w-3.5" />
+                          Save
+                        </Button>
+                      </div>
                     </TableCell>
                   </motion.tr>
-                ))}
+                  ))
+                )}
               </TableBody>
             </Table>
           </Card>
@@ -600,7 +661,7 @@ const Dashboard = () => {
                 </TableHead>
                 <TableHead className="font-semibold">Opportunity</TableHead>
                 <TableHead className="font-semibold">Saved</TableHead>
-                <TableHead />
+                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -627,8 +688,8 @@ const Dashboard = () => {
                   </TableCell>
                   <TableCell className="text-sm py-3">
                     {lead.email ? (
-                      <a href={`mailto:${lead.email}`} className="hover:text-primary flex items-center gap-1 text-xs">
-                        <Mail className="h-3 w-3 shrink-0" />{lead.email}
+                      <a href={`mailto:${lead.email}`} className="hover:text-primary flex items-center gap-1 text-xs max-w-[180px]">
+                        <Mail className="h-3 w-3 shrink-0" /><span className="min-w-0 truncate">{lead.email}</span>
                       </a>
                     ) : <span className="text-muted-foreground text-xs">N/A</span>}
                   </TableCell>
@@ -658,7 +719,7 @@ const Dashboard = () => {
                   <TableCell className="text-xs text-muted-foreground py-3">
                     {new Date(lead.savedAt).toLocaleDateString()}
                   </TableCell>
-                  <TableCell className="py-3 text-right">
+                  <TableCell className="py-3 text-right whitespace-nowrap">
                     <Button
                       size="sm"
                       variant="ghost"
@@ -704,7 +765,7 @@ const Dashboard = () => {
       </div>
 
       {/* Main content */}
-      <main className="flex-1 px-6 py-8 md:py-10 mt-14 md:mt-0 max-w-5xl w-full mx-auto">
+      <main className="flex-1 min-w-0 px-4 sm:px-6 py-8 md:py-10 mt-14 md:mt-0 max-w-6xl w-full mx-auto">
         {activeTab === "overview" && <OverviewTab />}
         {activeTab === "search" && <SearchTab />}
         {activeTab === "saved" && <SavedTab />}
@@ -715,6 +776,9 @@ const Dashboard = () => {
         onOpenChange={setShowExportModal}
         leads={activeTab === "search" ? searchResults : savedLeads}
       />
+
+      <ScriptModal open={scriptOpen} onOpenChange={setScriptOpen} lead={scriptLead} />
+      <ReviewsModal open={reviewsOpen} onOpenChange={setReviewsOpen} lead={reviewsLead} />
     </div>
   );
 };

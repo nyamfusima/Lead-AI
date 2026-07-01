@@ -4,6 +4,8 @@ import SearchForm from "@/components/SearchForm";
 import LeadPreview from "@/components/LeadPreview";
 import ResultsTable, { Lead } from "@/components/ResultsTable";
 import PricingModal from "@/components/PricingModal";
+import ScriptModal, { ScriptLead } from "@/components/ScriptModal";
+import ReviewsModal from "@/components/ReviewsModal";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
@@ -12,6 +14,7 @@ import { Link } from "react-router-dom";
 import { API_URL } from "@/lib/api";
 
 interface SearchBusiness {
+  place_id?: string | null;
   business_name: string;
   address: string | null;
   phone: string | null;
@@ -32,14 +35,37 @@ const Index = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [pricingOpen, setPricingOpen] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
+  const [lastQuery, setLastQuery] = useState<{ industry: string; location: string } | null>(null);
+  const [scriptLead, setScriptLead] = useState<ScriptLead | null>(null);
+  const [scriptOpen, setScriptOpen] = useState(false);
+  const [reviewsLead, setReviewsLead] = useState<ScriptLead | null>(null);
+  const [reviewsOpen, setReviewsOpen] = useState(false);
   const { toast } = useToast();
+
+  const toScriptLead = (lead: Lead): ScriptLead => ({
+    name: lead.name,
+    placeId: lead.placeId,
+    industry: lastQuery?.industry,
+    location: lastQuery?.location,
+  });
+
+  const openScript = (lead: Lead) => {
+    setScriptLead(toScriptLead(lead));
+    setScriptOpen(true);
+  };
+
+  const openReviews = (lead: Lead) => {
+    setReviewsLead(toScriptLead(lead));
+    setReviewsOpen(true);
+  };
 
   const handleSearch = async (industry: string, location: string) => {
     setIsLoading(true);
     setHasSearched(true);
+    setLastQuery({ industry, location });
 
     try {
-      const url = `${API_URL}/search?industry=${encodeURIComponent(industry)}&location=${encodeURIComponent(location)}`;
+      const url = `${API_URL}/search?industry=${encodeURIComponent(industry)}&location=${encodeURIComponent(location)}&limit=40`;
 
       const res = await fetch(url, {
         method: "GET",
@@ -62,6 +88,7 @@ const Index = () => {
         hasWebsite: b.has_website,
         rating: b.rating ?? null,
         reviewCount: b.review_count ?? null,
+        placeId: b.place_id ?? null,
       }));
 
       setLeads(transformedLeads);
@@ -141,7 +168,7 @@ const Index = () => {
       {hasSearched && (
         <section className="border-t border-border bg-background">
           <div className="container mx-auto max-w-7xl px-4 py-12">
-            <ResultsTable leads={leads} onExportCSV={handleExportCSV} />
+            <ResultsTable leads={leads} onExportCSV={handleExportCSV} onGenerateScript={openScript} onViewReviews={openReviews} />
 
             {leads.length > 0 && (
               <div className="mt-10 text-center">
@@ -221,6 +248,9 @@ const Index = () => {
       </footer>
 
       <PricingModal open={pricingOpen} onOpenChange={setPricingOpen} />
+
+      <ScriptModal open={scriptOpen} onOpenChange={setScriptOpen} lead={scriptLead} />
+      <ReviewsModal open={reviewsOpen} onOpenChange={setReviewsOpen} lead={reviewsLead} />
     </div>
   );
 };

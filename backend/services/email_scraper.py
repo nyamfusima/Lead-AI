@@ -63,10 +63,11 @@ async def _scrape_one(client: httpx.AsyncClient, website: str) -> Optional[str]:
     if not website.startswith("http"):
         website = "https://" + website
 
-    for path in ("", "/contact", "/contact-us", "/about"):
+    # Homepage + the two most common contact pages — balances coverage vs speed.
+    for path in ("", "/contact", "/contact-us"):
         url = website if path == "" else urljoin(website, path)
         try:
-            r = await client.get(url, timeout=7, follow_redirects=True)
+            r = await client.get(url, timeout=5, follow_redirects=True)
             if r.status_code == 200:
                 email = _extract(r.text)
                 if email:
@@ -76,12 +77,35 @@ async def _scrape_one(client: httpx.AsyncClient, website: str) -> Optional[str]:
     return None
 
 
-async def scrape_emails_bulk(websites: list) -> list:
+async def scrape_emails_bulk(
+    websites: list,
+    per_site_timeout: float = 8.0,
+    overall_timeout: float = 16.0,
+) -> list:
     """Scrape emails for a list of website URLs concurrently.
 
-    Returns a list of the same length; missing emails are None.
+    Returns a list the same length as `websites` (None where no email was found
+    or the site didn't finish in time). Two safety nets keep this from stalling a
+    search: a per-site deadline, and a hard overall deadline after which any
+    still-running sites are abandoned (their slot stays None).
     """
-    async with httpx.AsyncClient(headers=_HEADERS, verify=False, timeout=8.0) as client:
-        tasks = [_scrape_one(client, w) for w in websites]
-        results = await asyncio.gather(*tasks, return_exceptions=True)
-    return [r if isinstance(r, str) else None for r in results]
+    results: list = [None] * len(websites)
+    indexed = [(i, w) for i, w in enumerate(websites) if w]
+    if not indexed:
+        return results
+
+    async with httpx.AsyncClient(headers=_HEADERS, verify=False, timeout=6.0) as client:
+        async def run(i: int, website: str) -> None:
+            try:
+                results[i] = await asyncio.wait_for(_scrape_one(client, website), timeout=per_site_timeout)
+            except Exception:
+                results[i] = None
+
+        tasks = [asyncio.create_task(run(i, w)) for i, w in indexed]
+        _done, pending = await asyncio.wait(tasks, timeout=overall_timeout)
+        for t in pending:
+            t.cancel()
+        if pending:
+            await asyncio.gather(*pending, return_exceptions=True)
+
+    return results
