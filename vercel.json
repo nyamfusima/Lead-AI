@@ -10,6 +10,7 @@
     { "source": "/reviews", "destination": "/api/index" },
     { "source": "/reviews/summary", "destination": "/api/index" },
     { "source": "/script", "destination": "/api/index" },
+    { "source": "/whatsapp", "destination": "/api/index" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
