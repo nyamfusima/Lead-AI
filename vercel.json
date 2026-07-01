@@ -7,6 +7,9 @@
   "rewrites": [
     { "source": "/search", "destination": "/api/index" },
     { "source": "/webhook/export", "destination": "/api/index" },
+    { "source": "/reviews", "destination": "/api/index" },
+    { "source": "/reviews/summary", "destination": "/api/index" },
+    { "source": "/script", "destination": "/api/index" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
