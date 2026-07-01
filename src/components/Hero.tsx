@@ -67,7 +67,7 @@ const Hero = () => {
 
               {/* Right actions */}
               <div className="hidden items-center gap-2 md:flex">
-                <Link to="/dashboard">
+                <Link to="/login">
                   <Button variant="ghost" size="sm" className="text-foreground/80">
                     Sign in
                   </Button>
@@ -104,7 +104,7 @@ const Hero = () => {
                     <NavItem key={l} label={l} onClick={() => setMobileOpen(false)} />
                   ))}
                   <div className="flex flex-col gap-2 border-t border-border/60 pt-4">
-                    <Link to="/dashboard" onClick={() => setMobileOpen(false)}>
+                    <Link to="/login" onClick={() => setMobileOpen(false)}>
                       <Button variant="ghost" size="sm" className="w-full justify-start text-foreground/80">
                         Sign in
                       </Button>

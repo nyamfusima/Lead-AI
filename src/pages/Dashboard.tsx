@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -39,6 +40,7 @@ import {
   Phone,
   Frown,
   MessageCircle,
+  LogOut,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { API_URL } from "@/lib/api";
@@ -106,6 +108,12 @@ function Sidebar({
   onNav: (t: NavTab) => void;
   savedCount: number;
 }) {
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
+  const handleSignOut = async () => {
+    await signOut();
+    navigate("/");
+  };
   return (
     <aside className="hidden md:flex flex-col w-56 shrink-0 border-r bg-card min-h-screen sticky top-0 h-screen">
       {/* Logo */}
@@ -147,13 +155,27 @@ function Sidebar({
       </nav>
 
       {/* Footer */}
-      <div className="px-3 py-4 border-t">
+      <div className="px-3 py-4 border-t space-y-1">
+        {user?.email && (
+          <p className="px-3 pb-1 text-[11px] text-muted-foreground truncate" title={user.email}>
+            {user.email}
+          </p>
+        )}
         <Link to="/">
           <Button variant="ghost" size="sm" className="w-full justify-start gap-2 text-muted-foreground text-xs">
             <ExternalLink className="h-3.5 w-3.5" />
             Back to landing
           </Button>
         </Link>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="w-full justify-start gap-2 text-muted-foreground text-xs hover:text-destructive"
+          onClick={handleSignOut}
+        >
+          <LogOut className="h-3.5 w-3.5" />
+          Sign out
+        </Button>
       </div>
     </aside>
   );
