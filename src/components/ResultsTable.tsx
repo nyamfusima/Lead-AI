@@ -11,6 +11,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Download, Globe, PhoneCall, Star, ExternalLink, Mail, Phone, Frown, MessageCircle } from "lucide-react";
 import { motion } from "framer-motion";
+import LeadCard from "@/components/LeadCard";
 
 export interface Lead {
   name: string;
@@ -97,7 +98,22 @@ const ResultsTable = ({ leads, onExportCSV, onGenerateScript, onViewReviews, onW
         </Button>
       </div>
 
-      <Card className="overflow-hidden">
+      {/* Mobile: stacked cards */}
+      <div className="space-y-3 md:hidden">
+        {leads.map((lead, index) => (
+          <LeadCard
+            key={index}
+            lead={lead}
+            index={index}
+            onViewReviews={onViewReviews ? () => onViewReviews(lead) : undefined}
+            onWhatsApp={onWhatsApp ? () => onWhatsApp(lead) : undefined}
+            onGenerateScript={onGenerateScript ? () => onGenerateScript(lead) : undefined}
+          />
+        ))}
+      </div>
+
+      {/* Desktop: table */}
+      <Card className="hidden overflow-hidden md:block">
         <Table>
           <TableHeader>
             <TableRow className="bg-muted/40 hover:bg-muted/40">

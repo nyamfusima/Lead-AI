@@ -20,6 +20,7 @@ import ScriptModal, { ScriptLead } from "@/components/ScriptModal";
 import ReviewsModal from "@/components/ReviewsModal";
 import WhatsAppModal from "@/components/WhatsAppModal";
 import LeadFilters, { LeadFilterState, defaultLeadFilters, applyLeadFilters } from "@/components/LeadFilters";
+import LeadCard from "@/components/LeadCard";
 import { useToast } from "@/hooks/use-toast";
 import { Lead } from "@/components/ResultsTable";
 import {
@@ -523,7 +524,29 @@ const Dashboard = () => {
             </div>
           </div>
 
-          <Card className="overflow-hidden">
+          {/* Mobile: stacked cards */}
+          <div className="space-y-3 md:hidden">
+            {filteredResults.length === 0 ? (
+              <Card className="py-10 text-center text-sm text-muted-foreground">
+                No leads match these filters.
+              </Card>
+            ) : (
+              filteredResults.map((lead, i) => (
+                <LeadCard
+                  key={i}
+                  lead={lead}
+                  index={i}
+                  onViewReviews={() => openReviews(lead)}
+                  onWhatsApp={() => openWhatsApp(lead)}
+                  onGenerateScript={() => openScript(lead)}
+                  onSave={() => handleSaveLead(lead)}
+                />
+              ))
+            )}
+          </div>
+
+          {/* Desktop: table */}
+          <Card className="hidden overflow-hidden md:block">
             <Table>
               <TableHeader>
                 <TableRow className="bg-muted/40 hover:bg-muted/40">
@@ -643,7 +666,7 @@ const Dashboard = () => {
 
   const SavedTab = () => (
     <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
-      <div className="flex items-start justify-between mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-6">
         <div>
           <h1 className="text-2xl font-bold">Saved leads</h1>
           <p className="text-sm text-muted-foreground mt-1">
@@ -684,7 +707,23 @@ const Dashboard = () => {
           </Button>
         </Card>
       ) : (
-        <Card className="overflow-hidden">
+        <>
+        {/* Mobile: stacked cards */}
+        <div className="space-y-3 md:hidden">
+          {savedLeads.map((lead, i) => (
+            <LeadCard
+              key={lead.id}
+              lead={lead}
+              index={i}
+              subtitle={lead.industry}
+              savedAt={lead.savedAt}
+              onDelete={() => handleDeleteLead(lead.id)}
+            />
+          ))}
+        </div>
+
+        {/* Desktop: table */}
+        <Card className="hidden overflow-hidden md:block">
           <Table>
             <TableHeader>
               <TableRow className="bg-muted/40 hover:bg-muted/40">
@@ -776,6 +815,7 @@ const Dashboard = () => {
             </TableBody>
           </Table>
         </Card>
+        </>
       )}
     </motion.div>
   );
