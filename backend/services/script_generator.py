@@ -1,8 +1,7 @@
 """Generate personalised cold-call scripts from a business's negative reviews.
 
-Uses Claude (Anthropic) — the default model is Claude Opus 4.8. Override with the
-ANTHROPIC_MODEL env var (e.g. `claude-sonnet-4-6` or `claude-haiku-4-5` for a
-cheaper, higher-volume setup).
+Uses OpenAI — the default model is gpt-4o. Override with the OPENAI_MODEL env var
+(e.g. `gpt-4o-mini` for a cheaper, higher-volume setup).
 """
 
 import os
@@ -12,8 +11,8 @@ from typing import List, Dict, Any, Optional
 
 logger = logging.getLogger("script_generator")
 
-# Default to the most capable Opus-tier model. Switch via env for cost/volume.
-MODEL = os.environ.get("ANTHROPIC_MODEL", "claude-opus-4-8")
+# Default to the capable gpt-4o model. Switch via env for cost/volume.
+MODEL = os.environ.get("OPENAI_MODEL", "gpt-4o")
 
 _SYSTEM_PROMPT = """\
 You are an expert B2B cold-call coach for freelancers and agencies who sell \
@@ -76,26 +75,29 @@ def _build_reviews_block(reviews: List[Dict[str, Any]]) -> str:
     return "\n".join(lines)
 
 
-async def _claude_json(system: str, user_message: str, max_tokens: int) -> Dict[str, Any]:
-    """Shared helper: one Claude call returning a parsed JSON object."""
-    api_key = os.environ.get("ANTHROPIC_API_KEY")
+async def _openai_json(system: str, user_message: str, max_tokens: int) -> Dict[str, Any]:
+    """Shared helper: one OpenAI call returning a parsed JSON object."""
+    api_key = os.environ.get("OPENAI_API_KEY")
     if not api_key:
         raise RuntimeError(
-            "ANTHROPIC_API_KEY is not set. Add it to the backend environment to enable this feature."
+            "OPENAI_API_KEY is not set. Add it to the backend environment to enable this feature."
         )
     try:
-        from anthropic import AsyncAnthropic
+        from openai import AsyncOpenAI
     except ImportError as e:
-        raise RuntimeError("The 'anthropic' package is not installed. Run: pip install anthropic") from e
+        raise RuntimeError("The 'openai' package is not installed. Run: pip install openai") from e
 
-    client = AsyncAnthropic(api_key=api_key)
-    resp = await client.messages.create(
+    client = AsyncOpenAI(api_key=api_key)
+    resp = await client.chat.completions.create(
         model=MODEL,
         max_tokens=max_tokens,
-        system=system,
-        messages=[{"role": "user", "content": user_message}],
+        response_format={"type": "json_object"},
+        messages=[
+            {"role": "system", "content": system},
+            {"role": "user", "content": user_message},
+        ],
     )
-    text = next((b.text for b in resp.content if b.type == "text"), "")
+    text = resp.choices[0].message.content or ""
     try:
         return _parse_json(text)
     except (json.JSONDecodeError, ValueError) as e:
@@ -141,7 +143,7 @@ async def generate_whatsapp_message(
         lines.append("Negative-review pain points (for subtle personalisation):")
         lines.append(_build_reviews_block(negative_reviews))
 
-    data = await _claude_json(_WHATSAPP_SYSTEM_PROMPT, "\n".join(lines), max_tokens=600)
+    data = await _openai_json(_WHATSAPP_SYSTEM_PROMPT, "\n".join(lines), max_tokens=600)
     return {"message": str(data.get("message") or "")}
 
 
@@ -153,7 +155,7 @@ async def summarize_reviews(
         return {"summary": "No negative reviews were available to summarise.", "themes": []}
 
     user_message = f"Business: {business_name}\n\nNegative reviews:\n{_build_reviews_block(reviews)}"
-    data = await _claude_json(_SUMMARY_SYSTEM_PROMPT, user_message, max_tokens=600)
+    data = await _openai_json(_SUMMARY_SYSTEM_PROMPT, user_message, max_tokens=600)
     return {
         "summary": str(data.get("summary") or ""),
         "themes": list(data.get("themes") or []),
@@ -207,40 +209,16 @@ async def generate_script(
     service_offered: Optional[str] = None,
     negative_reviews: Optional[List[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
-    """Call Claude to produce pain points + a personalised cold-call script.
+    """Call OpenAI to produce pain points + a personalised cold-call script.
 
     Returns a dict with keys: pain_points, opening_line, script, objection_responses.
     Raises RuntimeError on misconfiguration or an unparseable response.
     """
-    api_key = os.environ.get("ANTHROPIC_API_KEY")
-    if not api_key:
-        raise RuntimeError(
-            "ANTHROPIC_API_KEY is not set. Add it to the backend environment to enable script generation."
-        )
-
-    try:
-        from anthropic import AsyncAnthropic
-    except ImportError as e:
-        raise RuntimeError("The 'anthropic' package is not installed. Run: pip install anthropic") from e
-
-    client = AsyncAnthropic(api_key=api_key)
     user_message = _build_user_message(
         business_name, industry, location, service_offered, negative_reviews or []
     )
 
-    resp = await client.messages.create(
-        model=MODEL,
-        max_tokens=2048,
-        system=_SYSTEM_PROMPT,
-        messages=[{"role": "user", "content": user_message}],
-    )
-
-    text = next((b.text for b in resp.content if b.type == "text"), "")
-    try:
-        data = _parse_json(text)
-    except (json.JSONDecodeError, ValueError) as e:
-        logger.error("Model did not return valid JSON: %s", text[:500])
-        raise RuntimeError("The model did not return a valid script. Please try again.") from e
+    data = await _openai_json(_SYSTEM_PROMPT, user_message, max_tokens=2048)
 
     # Normalise / guard the shape so the API response is always well-formed.
     return {

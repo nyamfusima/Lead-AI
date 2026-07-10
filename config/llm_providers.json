@@ -1,11 +1,11 @@
 {
   "providers": {
-    "anthropic": {
-      "claude_haiku_4_5": {
+    "openai": {
+      "gpt_4o": {
         "enabled": true,
         "clients": "all",
-        "env_var_required": "ANTHROPIC_API_KEY",
-        "notes": "Enable Claude Haiku 4.5 for all clients. Set ANTHROPIC_API_KEY in deployment secrets."
+        "env_var_required": "OPENAI_API_KEY",
+        "notes": "Enable GPT-4o for all clients. Set OPENAI_API_KEY in deployment secrets. Override the model with OPENAI_MODEL (e.g. gpt-4o-mini)."
       }
     }
   }

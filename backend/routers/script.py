@@ -40,7 +40,7 @@ async def make_script(req: ScriptRequest, _user: dict = Depends(get_current_user
     except RuntimeError as e:
         raise HTTPException(status_code=502, detail=str(e))
 
-    # Generate the script with Claude.
+    # Generate the script with OpenAI.
     try:
         data = await generate_script(
             business_name=req.business_name,
