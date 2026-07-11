@@ -21,8 +21,10 @@ export FRONTEND_ORIGINS=http://localhost:5173
 3. Run the dev server:
 
 ```bash
-uvicorn backend.main:app --reload --port 8000
+uvicorn backend.main:app --reload --port 8001
 ```
+
+Note: the frontend dev server expects the backend on port **8001** (`VITE_API_URL=http://localhost:8001` in `.env`). Keep these in sync — a mismatch shows up in the UI as "Search failed — could not reach the backend".
 
 Endpoints
 - POST `/auth/verify` - verify a JWT (mock if no secret set)
