@@ -292,7 +292,10 @@ const Dashboard = () => {
         },
       });
 
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) {
+        const detail = await res.json().catch(() => null);
+        throw new Error(detail?.detail || `The server returned an error (${res.status}).`);
+      }
 
       const data: SearchResponse = await res.json();
 
@@ -319,9 +322,12 @@ const Dashboard = () => {
       });
     } catch (err) {
       console.error(err);
+      const isNetwork = err instanceof TypeError; // fetch rejected (offline / CORS / no response)
       toast({
         title: "Search failed",
-        description: "Could not reach the backend. Make sure it's running.",
+        description: isNetwork
+          ? "Couldn't reach the server — it may have timed out. Please try again."
+          : err instanceof Error ? err.message : "Something went wrong. Please try again.",
         variant: "destructive",
       });
     } finally {

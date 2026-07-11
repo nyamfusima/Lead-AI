@@ -79,8 +79,8 @@ async def _scrape_one(client: httpx.AsyncClient, website: str) -> Optional[str]:
 
 async def scrape_emails_bulk(
     websites: list,
-    per_site_timeout: float = 8.0,
-    overall_timeout: float = 16.0,
+    per_site_timeout: float = 5.0,
+    overall_timeout: float = 10.0,
 ) -> list:
     """Scrape emails for a list of website URLs concurrently.
 
