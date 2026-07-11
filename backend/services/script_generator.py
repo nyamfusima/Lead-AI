@@ -88,15 +88,34 @@ async def _openai_json(system: str, user_message: str, max_tokens: int) -> Dict[
         raise RuntimeError("The 'openai' package is not installed. Run: pip install openai") from e
 
     client = AsyncOpenAI(api_key=api_key)
-    resp = await client.chat.completions.create(
-        model=MODEL,
-        max_tokens=max_tokens,
-        response_format={"type": "json_object"},
-        messages=[
-            {"role": "system", "content": system},
-            {"role": "user", "content": user_message},
-        ],
-    )
+    try:
+        resp = await client.chat.completions.create(
+            model=MODEL,
+            max_tokens=max_tokens,
+            response_format={"type": "json_object"},
+            messages=[
+                {"role": "system", "content": system},
+                {"role": "user", "content": user_message},
+            ],
+        )
+    except Exception as e:
+        # Convert OpenAI/network errors into a clear, actionable message so the
+        # API returns a readable 503 instead of an opaque 500.
+        status = getattr(e, "status_code", None)
+        logger.error("OpenAI call failed (status=%s): %s", status, e)
+        if status == 401:
+            msg = "OpenAI rejected the API key (401). Check OPENAI_API_KEY in the backend environment."
+        elif status == 429:
+            msg = "OpenAI quota or rate limit hit (429). Check your OpenAI plan, billing and usage limits."
+        elif status == 404:
+            msg = (
+                f"OpenAI model '{MODEL}' is not available to this account (404). "
+                "Set OPENAI_MODEL to a model you can access, e.g. gpt-4o-mini."
+            )
+        else:
+            msg = f"OpenAI request failed: {type(e).__name__}: {str(e)[:200]}"
+        raise RuntimeError(msg) from e
+
     text = resp.choices[0].message.content or ""
     try:
         return _parse_json(text)
