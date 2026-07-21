@@ -39,9 +39,10 @@ interface ScriptModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   lead: ScriptLead | null;
+  onGenerated?: () => void;
 }
 
-const ScriptModal = ({ open, onOpenChange, lead }: ScriptModalProps) => {
+const ScriptModal = ({ open, onOpenChange, lead, onGenerated }: ScriptModalProps) => {
   const { toast } = useToast();
   const [serviceOffered, setServiceOffered] = useState("");
   const [loading, setLoading] = useState(false);
@@ -82,6 +83,7 @@ const ScriptModal = ({ open, onOpenChange, lead }: ScriptModalProps) => {
       }
 
       setResult(await res.json());
+      onGenerated?.();
     } catch (err) {
       console.error("Script generation failed:", err);
       setError(err instanceof Error ? err.message : "Could not generate the script. Please try again.");

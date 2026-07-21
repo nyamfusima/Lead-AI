@@ -42,9 +42,14 @@ import {
   Frown,
   MessageCircle,
   LogOut,
+  Gift,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { API_URL } from "@/lib/api";
+import ReferralWidget from "@/components/ReferralWidget";
+import { ToastAction } from "@/components/ui/toast";
+import { attributeFromCookie } from "@/lib/attribution";
+import { referralToastDue, markReferralToastShown } from "@/lib/referral";
 
 const STORAGE_KEY = "autoreach_saved_leads";
 
@@ -153,7 +158,20 @@ function Sidebar({
             )}
           </button>
         ))}
+
+        <Link
+          to="/referrals"
+          className="w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        >
+          <Gift className="h-4 w-4 shrink-0" />
+          <span className="flex-1 text-left">Referrals</span>
+        </Link>
       </nav>
+
+      {/* Invite widget */}
+      <div className="px-3 pb-1">
+        <ReferralWidget />
+      </div>
 
       {/* Footer */}
       <div className="px-3 py-4 border-t space-y-1">
@@ -222,6 +240,7 @@ function StatCard({
 
 const Dashboard = () => {
   const { toast } = useToast();
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<NavTab>("overview");
   const [searchResults, setSearchResults] = useState<Lead[]>([]);
   const [savedLeads, setSavedLeads] = useState<SavedLead[]>([]);
@@ -262,6 +281,28 @@ const Dashboard = () => {
     setWhatsappLead(toScriptLead(lead));
     setWhatsappOpen(true);
   };
+
+  // Attribute this user from their first-touch cookie (referral or affiliate)
+  // — covers OAuth signups and anything the signup trigger missed. Idempotent.
+  useEffect(() => {
+    attributeFromCookie();
+  }, []);
+
+  // Success-moment referral nudge — dismissable, at most once per 24h across
+  // all triggers (lead search, export, outreach generation).
+  const fireReferralToast = useCallback(() => {
+    if (!referralToastDue()) return;
+    markReferralToastShown();
+    toast({
+      title: "Enjoying AutoReach? Invite & earn R10",
+      description: "Share your link — R10 credit for every signup that converts, and they get 20% off.",
+      action: (
+        <ToastAction altText="Open referrals" onClick={() => navigate("/referrals")}>
+          Invite
+        </ToastAction>
+      ),
+    });
+  }, [toast, navigate]);
 
   // Load saved leads from localStorage
   useEffect(() => {
@@ -320,6 +361,7 @@ const Dashboard = () => {
         title: "Search complete",
         description: `Found ${data.count} businesses in ${location}`,
       });
+      fireReferralToast();
     } catch (err) {
       console.error(err);
       const isNetwork = err instanceof TypeError; // fetch rejected (offline / CORS / no response)
@@ -366,6 +408,7 @@ const Dashboard = () => {
     a.download = filename;
     a.click();
     toast({ description: `Exported ${filename}` });
+    fireReferralToast();
   };
 
   const handleExportCSV = () => {
@@ -849,6 +892,9 @@ const Dashboard = () => {
               <Icon className="h-4 w-4" />
             </button>
           ))}
+          <Link to="/referrals" className="p-2 rounded-md text-muted-foreground transition-colors hover:bg-muted" title="Referrals">
+            <Gift className="h-4 w-4" />
+          </Link>
         </div>
       </div>
 
@@ -865,9 +911,9 @@ const Dashboard = () => {
         leads={activeTab === "search" ? searchResults : savedLeads}
       />
 
-      <ScriptModal open={scriptOpen} onOpenChange={setScriptOpen} lead={scriptLead} />
+      <ScriptModal open={scriptOpen} onOpenChange={setScriptOpen} lead={scriptLead} onGenerated={fireReferralToast} />
       <ReviewsModal open={reviewsOpen} onOpenChange={setReviewsOpen} lead={reviewsLead} />
-      <WhatsAppModal open={whatsappOpen} onOpenChange={setWhatsappOpen} lead={whatsappLead} />
+      <WhatsAppModal open={whatsappOpen} onOpenChange={setWhatsappOpen} lead={whatsappLead} onGenerated={fireReferralToast} />
     </div>
   );
 };

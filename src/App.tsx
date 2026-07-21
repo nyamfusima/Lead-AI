@@ -8,6 +8,12 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import Index from "./pages/Index";
 import Dashboard from "./pages/Dashboard";
 import Login from "./pages/Login";
+import Referrals from "./pages/Referrals";
+import RefLanding from "./pages/RefLanding";
+import Affiliates from "./pages/Affiliates";
+import AffiliateLanding from "./pages/AffiliateLanding";
+import AffiliateDashboard from "./pages/AffiliateDashboard";
+import AdminAffiliates from "./pages/AdminAffiliates";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -22,11 +28,32 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/login" element={<Login />} />
+            <Route path="/ref/:code" element={<RefLanding />} />
+            <Route path="/a/:code" element={<AffiliateLanding />} />
+            <Route path="/affiliates" element={<Affiliates />} />
+            <Route path="/affiliates/dashboard" element={<AffiliateDashboard />} />
+            <Route path="/affiliates/dashboard/:token" element={<AffiliateDashboard />} />
             <Route
               path="/dashboard"
               element={
                 <ProtectedRoute>
                   <Dashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/referrals"
+              element={
+                <ProtectedRoute>
+                  <Referrals />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/affiliates"
+              element={
+                <ProtectedRoute>
+                  <AdminAffiliates />
                 </ProtectedRoute>
               }
             />

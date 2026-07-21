@@ -18,6 +18,7 @@ interface WhatsAppModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   lead: ScriptLead | null;
+  onGenerated?: () => void;
 }
 
 // wa.me needs an international number, digits only (no +, spaces or dashes).
@@ -29,7 +30,7 @@ function waNumber(lead: ScriptLead | null): string | null {
   return lead?.phoneIntl && digits.length >= 8 ? digits : null;
 }
 
-const WhatsAppModal = ({ open, onOpenChange, lead }: WhatsAppModalProps) => {
+const WhatsAppModal = ({ open, onOpenChange, lead, onGenerated }: WhatsAppModalProps) => {
   const { toast } = useToast();
   const [serviceOffered, setServiceOffered] = useState("");
   const [loading, setLoading] = useState(false);
@@ -64,6 +65,7 @@ const WhatsAppModal = ({ open, onOpenChange, lead }: WhatsAppModalProps) => {
       }
       const json = await res.json();
       setMessage(json.message);
+      onGenerated?.();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not generate the message. Please try again.");
     } finally {

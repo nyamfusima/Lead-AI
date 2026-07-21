@@ -14,6 +14,311 @@ export type Database = {
   }
   public: {
     Tables: {
+      affiliates: {
+        Row: {
+          approved_at: string | null
+          audience_size: string | null
+          code: string
+          commission_rate: number
+          created_at: string
+          dashboard_token: string
+          email: string
+          flat_bonus: number
+          id: string
+          name: string | null
+          platform: string | null
+          promotion_plan: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          approved_at?: string | null
+          audience_size?: string | null
+          code: string
+          commission_rate?: number
+          created_at?: string
+          dashboard_token?: string
+          email: string
+          flat_bonus?: number
+          id?: string
+          name?: string | null
+          platform?: string | null
+          promotion_plan?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          audience_size?: string | null
+          code?: string
+          commission_rate?: number
+          created_at?: string
+          dashboard_token?: string
+          email?: string
+          flat_bonus?: number
+          id?: string
+          name?: string | null
+          platform?: string | null
+          promotion_plan?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      affiliate_clicks: {
+        Row: {
+          affiliate_id: string | null
+          code: string
+          created_at: string
+          id: string
+          referrer_url: string | null
+          user_agent: string | null
+          visitor_id: string | null
+        }
+        Insert: {
+          affiliate_id?: string | null
+          code: string
+          created_at?: string
+          id?: string
+          referrer_url?: string | null
+          user_agent?: string | null
+          visitor_id?: string | null
+        }
+        Update: {
+          affiliate_id?: string | null
+          code?: string
+          created_at?: string
+          id?: string
+          referrer_url?: string | null
+          user_agent?: string | null
+          visitor_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "affiliate_clicks_affiliate_id_fkey"
+            columns: ["affiliate_id"]
+            isOneToOne: false
+            referencedRelation: "affiliates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      affiliate_referrals: {
+        Row: {
+          affiliate_id: string
+          code: string
+          converted_at: string | null
+          created_at: string
+          id: string
+          referred_email: string | null
+          referred_user_id: string
+          signed_up_at: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          affiliate_id: string
+          code: string
+          converted_at?: string | null
+          created_at?: string
+          id?: string
+          referred_email?: string | null
+          referred_user_id: string
+          signed_up_at?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          affiliate_id?: string
+          code?: string
+          converted_at?: string | null
+          created_at?: string
+          id?: string
+          referred_email?: string | null
+          referred_user_id?: string
+          signed_up_at?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "affiliate_referrals_affiliate_id_fkey"
+            columns: ["affiliate_id"]
+            isOneToOne: false
+            referencedRelation: "affiliates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      affiliate_commissions: {
+        Row: {
+          affiliate_id: string
+          affiliate_referral_id: string | null
+          amount: number
+          created_at: string
+          id: string
+          reason: string | null
+          type: string
+        }
+        Insert: {
+          affiliate_id: string
+          affiliate_referral_id?: string | null
+          amount: number
+          created_at?: string
+          id?: string
+          reason?: string | null
+          type?: string
+        }
+        Update: {
+          affiliate_id?: string
+          affiliate_referral_id?: string | null
+          amount?: number
+          created_at?: string
+          id?: string
+          reason?: string | null
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "affiliate_commissions_affiliate_id_fkey"
+            columns: ["affiliate_id"]
+            isOneToOne: false
+            referencedRelation: "affiliates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      referral_codes: {
+        Row: {
+          code: string
+          created_at: string
+          user_id: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      referral_clicks: {
+        Row: {
+          code: string
+          created_at: string
+          id: string
+          referrer_id: string | null
+          referrer_url: string | null
+          user_agent: string | null
+          visitor_id: string | null
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          id?: string
+          referrer_id?: string | null
+          referrer_url?: string | null
+          user_agent?: string | null
+          visitor_id?: string | null
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          id?: string
+          referrer_id?: string | null
+          referrer_url?: string | null
+          user_agent?: string | null
+          visitor_id?: string | null
+        }
+        Relationships: []
+      }
+      referrals: {
+        Row: {
+          code: string
+          converted_at: string | null
+          created_at: string
+          credit_amount: number
+          discount_percent: number
+          id: string
+          referred_email: string | null
+          referred_user_id: string
+          referrer_id: string
+          signed_up_at: string
+          status: string
+          trial_extension_days: number
+          updated_at: string
+        }
+        Insert: {
+          code: string
+          converted_at?: string | null
+          created_at?: string
+          credit_amount?: number
+          discount_percent?: number
+          id?: string
+          referred_email?: string | null
+          referred_user_id: string
+          referrer_id: string
+          signed_up_at?: string
+          status?: string
+          trial_extension_days?: number
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          converted_at?: string | null
+          created_at?: string
+          credit_amount?: number
+          discount_percent?: number
+          id?: string
+          referred_email?: string | null
+          referred_user_id?: string
+          referrer_id?: string
+          signed_up_at?: string
+          status?: string
+          trial_extension_days?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      referral_credits: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          reason: string
+          referral_id: string | null
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          reason?: string
+          referral_id?: string | null
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          reason?: string
+          referral_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "referral_credits_referral_id_fkey"
+            columns: ["referral_id"]
+            isOneToOne: false
+            referencedRelation: "referrals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       leads: {
         Row: {
           address: string | null
@@ -68,6 +373,11 @@ export type Database = {
           email: string
           full_name: string | null
           id: string
+          is_admin: boolean
+          plan: string
+          referred_by: string | null
+          signup_discount_percent: number
+          trial_extension_days: number
           updated_at: string
         }
         Insert: {
@@ -76,6 +386,11 @@ export type Database = {
           email: string
           full_name?: string | null
           id: string
+          is_admin?: boolean
+          plan?: string
+          referred_by?: string | null
+          signup_discount_percent?: number
+          trial_extension_days?: number
           updated_at?: string
         }
         Update: {
@@ -84,6 +399,11 @@ export type Database = {
           email?: string
           full_name?: string | null
           id?: string
+          is_admin?: boolean
+          plan?: string
+          referred_by?: string | null
+          signup_discount_percent?: number
+          trial_extension_days?: number
           updated_at?: string
         }
         Relationships: []
@@ -93,7 +413,62 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      admin_list_affiliates: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      admin_set_affiliate_status: {
+        Args: { p_id: string; p_status: string }
+        Returns: undefined
+      }
+      affiliate_dashboard: {
+        Args: { p_token: string }
+        Returns: Json
+      }
+      apply_affiliate: {
+        Args: {
+          p_name: string
+          p_email: string
+          p_platform?: string | null
+          p_audience_size?: string | null
+          p_promotion_plan?: string | null
+        }
+        Returns: Json
+      }
+      attribute_affiliate: {
+        Args: { p_code: string }
+        Returns: undefined
+      }
+      attribute_referral: {
+        Args: { p_code: string }
+        Returns: undefined
+      }
+      get_referral_stats: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      is_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      track_affiliate_click: {
+        Args: {
+          p_code: string
+          p_visitor_id?: string | null
+          p_user_agent?: string | null
+          p_referrer_url?: string | null
+        }
+        Returns: undefined
+      }
+      track_referral_click: {
+        Args: {
+          p_code: string
+          p_visitor_id?: string | null
+          p_user_agent?: string | null
+          p_referrer_url?: string | null
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

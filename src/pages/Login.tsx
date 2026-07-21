@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -8,7 +8,9 @@ import { Glow } from "@/components/ui/glow";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
-import { Bot, Loader2, Mail, Lock, User as UserIcon, ArrowLeft } from "lucide-react";
+import { REFERRED_DISCOUNT, REFERRED_TRIAL_DAYS } from "@/lib/referral";
+import { captureAttribution, getAttribution, type Attribution } from "@/lib/attribution";
+import { Bot, Loader2, Mail, Lock, User as UserIcon, ArrowLeft, Gift } from "lucide-react";
 
 type Mode = "signin" | "signup";
 
@@ -16,12 +18,34 @@ const Login = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { session } = useAuth();
+  const [searchParams] = useSearchParams();
 
-  const [mode, setMode] = useState<Mode>("signin");
+  // An attribution code can arrive via ?ref= (referral) or ?aff= (affiliate),
+  // or from an existing first-touch cookie (which always wins if present).
+  const refParam = searchParams.get("ref");
+  const affParam = searchParams.get("aff");
+
+  // The winning (first-touch) attribution decides messaging + signup metadata.
+  const [attribution] = useState<Attribution | null>(() => {
+    const existing = getAttribution();
+    if (existing) return existing;
+    if (refParam) return { kind: "referral", code: refParam.toUpperCase() };
+    if (affParam) return { kind: "affiliate", code: affParam.toUpperCase() };
+    return null;
+  });
+  const showReferralOffer = attribution?.kind === "referral";
+
+  const [mode, setMode] = useState<Mode>(() => (attribution ? "signup" : "signin"));
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+
+  // Persist the touch (first touch — never overwrites an earlier attribution).
+  useEffect(() => {
+    if (refParam) captureAttribution("referral", refParam);
+    else if (affParam) captureAttribution("affiliate", affParam);
+  }, [refParam, affParam]);
 
   // Already signed in → go straight to the dashboard.
   useEffect(() => {
@@ -37,7 +61,18 @@ const Login = () => {
           email,
           password,
           options: {
-            data: { full_name: fullName },
+            data: {
+              full_name: fullName,
+              ...(attribution
+                ? {
+                    attribution_kind: attribution.kind,
+                    attribution_code: attribution.code,
+                    // legacy field kept so referral attribution also works if
+                    // only the 0002 migration is applied
+                    ...(attribution.kind === "referral" ? { referral_code: attribution.code } : {}),
+                  }
+                : {}),
+            },
             emailRedirectTo: `${window.location.origin}/dashboard`,
           },
         });
@@ -102,6 +137,22 @@ const Login = () => {
         </div>
 
         <Card className="p-6 shadow-xl sm:p-8">
+          {showReferralOffer && (
+            <div className="mb-5 flex items-start gap-2.5 rounded-lg border border-brand/20 bg-brand/5 p-3">
+              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-b from-brand-foreground to-brand text-white">
+                <Gift className="h-3.5 w-3.5" />
+              </span>
+              <div className="text-xs leading-relaxed">
+                <p className="font-semibold text-foreground">
+                  You're getting {REFERRED_DISCOUNT}% off + a {REFERRED_TRIAL_DAYS}-day extended trial
+                </p>
+                <p className="text-muted-foreground">
+                  Create your account to lock in your invite reward.
+                </p>
+              </div>
+            </div>
+          )}
+
           <form onSubmit={handleEmailAuth} className="space-y-4">
             {mode === "signup" && (
               <div className="space-y-1.5">

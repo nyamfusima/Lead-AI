@@ -8,11 +8,14 @@ import ScriptModal, { ScriptLead } from "@/components/ScriptModal";
 import ReviewsModal from "@/components/ReviewsModal";
 import WhatsAppModal from "@/components/WhatsAppModal";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
-import { ArrowRight, Sparkles, Bot } from "lucide-react";
+import { ArrowRight, Sparkles, Bot, Gift, Wallet, Handshake, Percent, Clock, Check } from "lucide-react";
 import { Link } from "react-router-dom";
 import { API_URL } from "@/lib/api";
+import { REFERRER_REWARD, REFERRED_DISCOUNT, REFERRED_TRIAL_DAYS } from "@/lib/referral";
+import { AFFILIATE_RATE, AFFILIATE_BONUS } from "@/lib/affiliate";
 
 interface SearchBusiness {
   place_id?: string | null;
@@ -206,6 +209,113 @@ const Index = () => {
       {/* ── Features + Who it's for ───────────────────────── */}
       <LeadPreview />
 
+      {/* ── Refer & earn ──────────────────────────────────── */}
+      <section id="refer" className="border-t border-border bg-background">
+        <div className="container mx-auto max-w-6xl px-4 py-24">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="mb-12 text-center"
+          >
+            <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-brand">Refer &amp; earn</p>
+            <h2 className="bg-gradient-to-b from-foreground via-foreground/90 to-muted-foreground bg-clip-text text-3xl font-bold tracking-tight text-transparent md:text-4xl">
+              Love AutoReach? Get paid to share it
+            </h2>
+            <p className="mx-auto mt-3 max-w-xl text-sm text-muted-foreground">
+              Two ways to earn — invite a friend for account credit, or promote AutoReach to your audience for recurring
+              commission.
+            </p>
+          </motion.div>
+
+          <div className="grid gap-6 md:grid-cols-2">
+            {/* Referral */}
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5 }}
+            >
+              <Card className="flex h-full flex-col p-7">
+                <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-b from-brand-foreground to-brand text-white shadow-lg shadow-brand/25">
+                  <Gift className="h-5 w-5" />
+                </div>
+                <h3 className="text-xl font-bold">Invite friends</h3>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Share your link and earn credit every time someone you invite upgrades.
+                </p>
+                <ul className="mt-5 space-y-2.5 text-sm">
+                  <li className="flex items-start gap-2">
+                    <Wallet className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
+                    <span><span className="font-semibold">R{REFERRER_REWARD} account credit</span> for you, per conversion</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" />
+                    <span>
+                      They get <span className="font-semibold">{REFERRED_DISCOUNT}% off</span> + a{" "}
+                      {REFERRED_TRIAL_DAYS}-day extended trial
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" />
+                    <span>No cap — invite as many as you like</span>
+                  </li>
+                </ul>
+                <div className="mt-6 pt-2">
+                  <Link to="/referrals">
+                    <Button variant="gradient" className="w-full gap-2">
+                      Get your referral link
+                      <ArrowRight className="h-4 w-4" />
+                    </Button>
+                  </Link>
+                </div>
+              </Card>
+            </motion.div>
+
+            {/* Affiliate */}
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: 0.1 }}
+            >
+              <Card className="flex h-full flex-col p-7">
+                <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-b from-brand-foreground to-brand text-white shadow-lg shadow-brand/25">
+                  <Handshake className="h-5 w-5" />
+                </div>
+                <h3 className="text-xl font-bold">Become an affiliate</h3>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Got an audience? Promote AutoReach and earn recurring income on every customer.
+                </p>
+                <ul className="mt-5 space-y-2.5 text-sm">
+                  <li className="flex items-start gap-2">
+                    <Percent className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
+                    <span><span className="font-semibold">{AFFILIATE_RATE}% recurring</span> commission, for the customer's lifetime</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <Wallet className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
+                    <span><span className="font-semibold">R{AFFILIATE_BONUS} bonus</span> for every sale</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <Clock className="mt-0.5 h-4 w-4 shrink-0 text-success" />
+                    <span>90-day cookie — you get credit even for later signups</span>
+                  </li>
+                </ul>
+                <div className="mt-6 pt-2">
+                  <Link to="/affiliates">
+                    <Button variant="outline" className="w-full gap-2">
+                      Apply to join
+                      <ArrowRight className="h-4 w-4" />
+                    </Button>
+                  </Link>
+                </div>
+              </Card>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
       {/* ── Bottom CTA ────────────────────────────────────── */}
       <section className="relative overflow-hidden border-t border-border bg-muted/30" id="pricing">
         {/* brand glow */}
@@ -250,10 +360,11 @@ const Index = () => {
             </div>
             <p className="text-sm text-muted-foreground">© 2025 AutoReach. All rights reserved.</p>
           </div>
-          <div className="flex items-center gap-6 text-sm text-muted-foreground">
-            <a href="#use-cases" className="transition-colors hover:text-foreground">Use Cases</a>
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
             <a href="#features" className="transition-colors hover:text-foreground">Features</a>
             <button onClick={() => setPricingOpen(true)} className="transition-colors hover:text-foreground">Pricing</button>
+            <a href="#refer" className="transition-colors hover:text-foreground">Refer &amp; earn</a>
+            <Link to="/affiliates" className="transition-colors hover:text-foreground">Affiliates</Link>
             <Link to="/dashboard" className="transition-colors hover:text-foreground">Dashboard</Link>
           </div>
         </div>
