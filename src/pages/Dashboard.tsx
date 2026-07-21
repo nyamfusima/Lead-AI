@@ -295,7 +295,7 @@ const Dashboard = () => {
     markReferralToastShown();
     toast({
       title: "Enjoying AutoReach? Invite & earn R10",
-      description: "Share your link — R10 credit for every signup that converts, and they get 20% off.",
+      description: "Share your link and earn R10 credit for every signup that converts. They get 20% off.",
       action: (
         <ToastAction altText="Open referrals" onClick={() => navigate("/referrals")}>
           Invite
@@ -368,7 +368,7 @@ const Dashboard = () => {
       toast({
         title: "Search failed",
         description: isNetwork
-          ? "Couldn't reach the server — it may have timed out. Please try again."
+          ? "Couldn't reach the server. It may have timed out. Please try again."
           : err instanceof Error ? err.message : "Something went wrong. Please try again.",
         variant: "destructive",
       });

@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
 import { adminListAffiliates, adminSetAffiliateStatus, type AdminAffiliate } from "@/lib/affiliate";
+import { describeSupabaseError } from "@/lib/supabaseError";
 import {
   Bot,
   ArrowLeft,
@@ -67,7 +68,8 @@ const AdminAffiliates = () => {
       const list = await adminListAffiliates();
       setRows(list);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Couldn't load affiliates.");
+      console.error("Admin affiliates load failed:", err);
+      setError(describeSupabaseError(err, "Couldn't load affiliates."));
     } finally {
       setLoading(false);
     }
@@ -192,14 +194,14 @@ const AdminAffiliates = () => {
                     <Card key={a.id} className="p-4">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-medium">{a.name || "—"}</p>
+                          <p className="truncate text-sm font-medium">{a.name || "Anonymous"}</p>
                           <p className="truncate text-xs text-muted-foreground">{a.email}</p>
                         </div>
                         <StatusBadge status={a.status} />
                       </div>
                       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                        <span>{a.platform || "—"}</span>
-                        <span>{a.audience_size || "—"}</span>
+                        <span>{a.platform || "Not specified"}</span>
+                        <span>{a.audience_size || "Not specified"}</span>
                         <span>{a.clicks} clicks · {a.signups} signups · {a.conversions} conv.</span>
                         <span className="font-medium text-foreground">R{a.commissions.toFixed(2)}</span>
                       </div>
@@ -225,12 +227,12 @@ const AdminAffiliates = () => {
                       {rows.map((a) => (
                         <TableRow key={a.id} className="border-b hover:bg-muted/30">
                           <TableCell className="py-3">
-                            <p className="font-medium">{a.name || "—"}</p>
+                            <p className="font-medium">{a.name || "Anonymous"}</p>
                             <p className="text-xs text-muted-foreground">{a.email}</p>
                           </TableCell>
                           <TableCell className="py-3 text-sm">
-                            <p>{a.platform || "—"}</p>
-                            <p className="text-xs text-muted-foreground">{a.audience_size || "—"}</p>
+                            <p>{a.platform || "Not specified"}</p>
+                            <p className="text-xs text-muted-foreground">{a.audience_size || "Not specified"}</p>
                           </TableCell>
                           <TableCell className="py-3 text-xs text-muted-foreground">
                             {a.clicks} clicks<br />

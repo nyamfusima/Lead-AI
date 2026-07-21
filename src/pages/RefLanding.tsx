@@ -9,8 +9,8 @@ import { Bot, Gift, Check, ArrowRight, Sparkles } from "lucide-react";
 
 const perks = [
   { icon: Sparkles, title: `${REFERRED_DISCOUNT}% off your first payment`, sub: "applied automatically at checkout" },
-  { icon: Gift, title: `${REFERRED_TRIAL_DAYS}-day extended free trial`, sub: "double the time to find your first clients" },
-  { icon: Check, title: "Full access to AutoReach", sub: "lead search, cold-call scripts & WhatsApp outreach" },
+  { icon: Gift, title: `${REFERRED_TRIAL_DAYS} day extended free trial`, sub: "double the time to find your first clients" },
+  { icon: Check, title: "Full access to AutoReach", sub: "lead search, cold call scripts & WhatsApp outreach" },
 ];
 
 const RefLanding = () => {
@@ -51,10 +51,10 @@ const RefLanding = () => {
             You've been invited to AutoReach
           </span>
           <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            Get {REFERRED_DISCOUNT}% off + a {REFERRED_TRIAL_DAYS}-day extended trial
+            Get {REFERRED_DISCOUNT}% off + a {REFERRED_TRIAL_DAYS} day extended trial
           </h1>
           <p className="mt-1.5 text-sm text-muted-foreground">
-            AutoReach finds local businesses that need your services — with phone numbers, reviews and ready-to-send
+            AutoReach finds local businesses that need your services, with phone numbers, reviews and ready to send
             outreach. Your invite unlocks a welcome offer.
           </p>
         </div>

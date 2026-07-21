@@ -72,9 +72,11 @@ const Hero = () => {
                     Sign in
                   </Button>
                 </Link>
-                <Button variant="gradient" size="sm" onClick={scrollToSearch}>
-                  Search Free
-                </Button>
+                <Link to="/login?signup=1">
+                  <Button variant="gradient" size="sm">
+                    Sign up
+                  </Button>
+                </Link>
               </div>
 
               {/* Mobile toggle */}
@@ -109,17 +111,11 @@ const Hero = () => {
                         Sign in
                       </Button>
                     </Link>
-                    <Button
-                      variant="gradient"
-                      size="sm"
-                      className="w-full"
-                      onClick={() => {
-                        setMobileOpen(false);
-                        scrollToSearch();
-                      }}
-                    >
-                      Search Free
-                    </Button>
+                    <Link to="/login?signup=1" onClick={() => setMobileOpen(false)}>
+                      <Button variant="gradient" size="sm" className="w-full">
+                        Sign up
+                      </Button>
+                    </Link>
                   </div>
                 </div>
               </motion.div>

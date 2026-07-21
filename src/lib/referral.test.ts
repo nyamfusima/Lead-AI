@@ -36,7 +36,7 @@ describe("maskEmail", () => {
   it("masks the local part", () => {
     expect(maskEmail("john@gmail.com")).toBe("jo**@gmail.com");
     expect(maskEmail("a@b.com")).toBe("a*@b.com");
-    expect(maskEmail(null)).toBe("—");
+    expect(maskEmail(null)).toBe("Someone");
   });
 });
 

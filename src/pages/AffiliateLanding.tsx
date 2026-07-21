@@ -9,8 +9,8 @@ import { Bot, Search, Phone, MessageCircle, ArrowRight } from "lucide-react";
 
 const highlights = [
   { icon: Search, title: "Find local businesses that need you", sub: "search any industry + city, with live contact data" },
-  { icon: Phone, title: "AI cold-call scripts", sub: "built from each lead's real Google reviews" },
-  { icon: MessageCircle, title: "Ready-to-send WhatsApp outreach", sub: "personalised openers in one click" },
+  { icon: Phone, title: "AI cold call scripts", sub: "built from each lead's real Google reviews" },
+  { icon: MessageCircle, title: "Ready to send WhatsApp outreach", sub: "personalised openers in one click" },
 ];
 
 const AffiliateLanding = () => {
@@ -50,7 +50,7 @@ const AffiliateLanding = () => {
             Find your next clients on autopilot
           </h1>
           <p className="mt-1.5 text-sm text-muted-foreground">
-            AutoReach pulls up local businesses that need your services — with phone numbers, reviews and outreach ready
+            AutoReach pulls up local businesses that need your services, with phone numbers, reviews and outreach ready
             to go. Start free.
           </p>
         </div>
@@ -74,7 +74,7 @@ const AffiliateLanding = () => {
             Get started free
             <ArrowRight className="h-4 w-4" />
           </Button>
-          <p className="mt-3 text-center text-xs text-muted-foreground">7-day free trial · no credit card required</p>
+          <p className="mt-3 text-center text-xs text-muted-foreground">7 day free trial · no credit card required</p>
         </Card>
 
         <div className="mt-6 text-center text-sm text-muted-foreground">

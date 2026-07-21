@@ -120,7 +120,7 @@ export function markReferralToastShown() {
 // ── misc ───────────────────────────────────────────────────────────────
 /** Mask an email for display in a referrer/affiliate table (privacy). */
 export function maskEmail(email: string | null): string {
-  if (!email) return "—";
+  if (!email) return "Someone";
   const [user, domain] = email.split("@");
   if (!domain) return email;
   const shown = user.slice(0, Math.min(2, user.length));

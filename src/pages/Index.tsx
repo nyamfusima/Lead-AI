@@ -211,7 +211,7 @@ const Index = () => {
 
       {/* ── Refer & earn ──────────────────────────────────── */}
       <section id="refer" className="border-t border-border bg-background">
-        <div className="container mx-auto max-w-6xl px-4 py-24">
+        <div className="container mx-auto max-w-6xl px-4 py-16 sm:py-24">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -224,7 +224,7 @@ const Index = () => {
               Love AutoReach? Get paid to share it
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-sm text-muted-foreground">
-              Two ways to earn — invite a friend for account credit, or promote AutoReach to your audience for recurring
+              Two ways to earn: invite a friend for account credit, or promote AutoReach to your audience for recurring
               commission.
             </p>
           </motion.div>
@@ -237,7 +237,7 @@ const Index = () => {
               viewport={{ once: true }}
               transition={{ duration: 0.5 }}
             >
-              <Card className="flex h-full flex-col p-7">
+              <Card className="flex h-full flex-col p-6 sm:p-7">
                 <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-b from-brand-foreground to-brand text-white shadow-lg shadow-brand/25">
                   <Gift className="h-5 w-5" />
                 </div>
@@ -254,12 +254,12 @@ const Index = () => {
                     <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" />
                     <span>
                       They get <span className="font-semibold">{REFERRED_DISCOUNT}% off</span> + a{" "}
-                      {REFERRED_TRIAL_DAYS}-day extended trial
+                      {REFERRED_TRIAL_DAYS} day extended trial
                     </span>
                   </li>
                   <li className="flex items-start gap-2">
                     <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" />
-                    <span>No cap — invite as many as you like</span>
+                    <span>No cap, invite as many as you like</span>
                   </li>
                 </ul>
                 <div className="mt-6 pt-2">
@@ -280,7 +280,7 @@ const Index = () => {
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: 0.1 }}
             >
-              <Card className="flex h-full flex-col p-7">
+              <Card className="flex h-full flex-col p-6 sm:p-7">
                 <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-b from-brand-foreground to-brand text-white shadow-lg shadow-brand/25">
                   <Handshake className="h-5 w-5" />
                 </div>
@@ -299,7 +299,7 @@ const Index = () => {
                   </li>
                   <li className="flex items-start gap-2">
                     <Clock className="mt-0.5 h-4 w-4 shrink-0 text-success" />
-                    <span>90-day cookie — you get credit even for later signups</span>
+                    <span>90 day cookie, so you get credit even for later signups</span>
                   </li>
                 </ul>
                 <div className="mt-6 pt-2">

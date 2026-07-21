@@ -15,6 +15,7 @@ import {
   AFFILIATE_BONUS,
   type AffiliateDashboard as AffiliateDashboardData,
 } from "@/lib/affiliate";
+import { describeSupabaseError } from "@/lib/supabaseError";
 import {
   Bot,
   Handshake,
@@ -53,7 +54,7 @@ function StatCard({
         </span>
       </CardHeader>
       <CardContent>
-        <p className="bg-gradient-to-b from-foreground to-muted-foreground bg-clip-text text-4xl font-bold text-transparent">
+        <p className="bg-gradient-to-b from-foreground to-muted-foreground bg-clip-text text-3xl font-bold text-transparent sm:text-4xl">
           {value}
         </p>
         {sub && <p className="mt-1 text-xs text-muted-foreground">{sub}</p>}
@@ -104,7 +105,8 @@ const AffiliateDashboard = () => {
       if (!d) setNotFound(true);
       else setData(d);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Couldn't load your dashboard. Please try again.");
+      console.error("Affiliate dashboard load failed:", err);
+      setError(describeSupabaseError(err, "Couldn't load your dashboard. Please try again."));
     } finally {
       setLoading(false);
     }
@@ -122,7 +124,7 @@ const AffiliateDashboard = () => {
       toast({ description: "Affiliate link copied" });
       setTimeout(() => setCopied(false), 1800);
     } catch {
-      toast({ description: "Couldn't copy — select and copy manually", variant: "destructive" });
+      toast({ description: "Couldn't copy. Select and copy manually.", variant: "destructive" });
     }
   };
 
@@ -170,12 +172,12 @@ const AffiliateDashboard = () => {
         ) : (
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
             <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h1 className="bg-gradient-to-b from-foreground to-muted-foreground bg-clip-text text-3xl font-bold tracking-tight text-transparent">
+              <div className="min-w-0">
+                <h1 className="bg-gradient-to-b from-foreground to-muted-foreground bg-clip-text text-2xl font-bold tracking-tight text-transparent sm:text-3xl break-words">
                   {data ? `Welcome${data.name ? `, ${data.name}` : ""}` : "Your affiliate dashboard"}
                 </h1>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  {AFFILIATE_RATE}% recurring commission + R{AFFILIATE_BONUS} per sale · 90-day cookie
+                  {AFFILIATE_RATE}% recurring commission + R{AFFILIATE_BONUS} per sale · 90 day cookie
                 </p>
               </div>
               {data && <StatusBadge status={data.status} />}
@@ -198,7 +200,7 @@ const AffiliateDashboard = () => {
                 <CardContent className="flex items-start gap-2 py-4 text-sm">
                   <Clock className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
                   <span>
-                    Your application is under review. You can share your link now — clicks and signups are tracked, and
+                    Your application is under review. You can share your link now. Clicks and signups are tracked, and
                     commissions start accruing as soon as you're approved.
                   </span>
                 </CardContent>

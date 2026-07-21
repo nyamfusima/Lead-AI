@@ -55,7 +55,7 @@ const PLATFORMS = [
 const perks = [
   { icon: Percent, label: `${AFFILIATE_RATE}% recurring commission`, sub: "for the lifetime of every customer you refer" },
   { icon: Gift, label: `R${AFFILIATE_BONUS} bonus per sale`, sub: "on top of your recurring commission" },
-  { icon: Clock, label: "90-day cookie window", sub: "you get credit even if they sign up later" },
+  { icon: Clock, label: "90 day cookie window", sub: "you get credit even if they sign up later" },
 ];
 
 const Affiliates = () => {
@@ -91,7 +91,7 @@ const Affiliates = () => {
       toast({ description: "Copied to clipboard" });
       setTimeout(() => setCopied(null), 1800);
     } catch {
-      toast({ description: "Couldn't copy — select and copy manually", variant: "destructive" });
+      toast({ description: "Couldn't copy. Select and copy manually.", variant: "destructive" });
     }
   };
 
@@ -239,9 +239,9 @@ function SuccessCard({
             <Check className="h-5 w-5" />
           </span>
           <div>
-            <h2 className="font-semibold">{result.existing ? "Welcome back!" : "You're in — application received"}</h2>
+            <h2 className="font-semibold">{result.existing ? "Welcome back!" : "You're in. Application received"}</h2>
             <p className="text-xs text-muted-foreground">
-              Your account is pending review. You can start sharing your link right away — commissions accrue once approved.
+              Your account is pending review. You can start sharing your link right away. Commissions accrue once approved.
             </p>
           </div>
         </div>
@@ -261,7 +261,7 @@ function SuccessCard({
               onCopy={() => onCopy(dash, "dash")}
             />
             <p className="mt-1.5 text-xs text-muted-foreground">
-              🔖 Bookmark this — it's the only way back to your stats (no login required).
+              🔖 Bookmark this. It's the only way back to your stats (no login required).
             </p>
           </div>
         </div>

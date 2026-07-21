@@ -38,7 +38,7 @@ const ReferralWidget = ({ className }: { className?: string }) => {
       toast({ description: "Referral link copied" });
       setTimeout(() => setCopied(false), 1600);
     } catch {
-      toast({ description: "Couldn't copy — long-press the link instead", variant: "destructive" });
+      toast({ description: "Couldn't copy. Long press the link instead.", variant: "destructive" });
     }
   };
 

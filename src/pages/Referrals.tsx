@@ -26,6 +26,7 @@ import {
   type ReferralStats,
   type ReferralRow,
 } from "@/lib/referral";
+import { describeSupabaseError } from "@/lib/supabaseError";
 import {
   Bot,
   Gift,
@@ -76,7 +77,7 @@ function StatCard({
         </span>
       </CardHeader>
       <CardContent>
-        <p className="bg-gradient-to-b from-foreground to-muted-foreground bg-clip-text text-4xl font-bold text-transparent">
+        <p className="bg-gradient-to-b from-foreground to-muted-foreground bg-clip-text text-3xl font-bold text-transparent sm:text-4xl">
           {value}
         </p>
         {sub && <p className="mt-1 text-xs text-muted-foreground">{sub}</p>}
@@ -101,7 +102,8 @@ const Referrals = () => {
       setStats(s);
       setRows(r);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Couldn't load your referrals. Please try again.");
+      console.error("Referrals load failed:", err);
+      setError(describeSupabaseError(err, "Couldn't load your referrals. Please try again."));
     } finally {
       setLoading(false);
     }
@@ -123,7 +125,7 @@ const Referrals = () => {
       toast({ description: "Referral link copied" });
       setTimeout(() => setCopied(false), 1800);
     } catch {
-      toast({ description: "Couldn't copy — select the link and copy manually", variant: "destructive" });
+      toast({ description: "Couldn't copy. Select the link and copy manually.", variant: "destructive" });
     }
   };
 
@@ -156,14 +158,14 @@ const Referrals = () => {
               <Gift className="h-3.5 w-3.5" />
               Invite &amp; earn
             </div>
-            <h1 className="bg-gradient-to-b from-foreground to-muted-foreground bg-clip-text text-3xl font-bold tracking-tight text-transparent">
+            <h1 className="bg-gradient-to-b from-foreground to-muted-foreground bg-clip-text text-2xl font-bold tracking-tight text-transparent sm:text-3xl">
               Refer friends, earn R{REFERRER_REWARD} each
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
               You earn <span className="font-semibold text-foreground">R{REFERRER_REWARD} account credit</span> every
               time someone you invite upgrades. They get{" "}
               <span className="font-semibold text-foreground">20% off</span> their first payment and a{" "}
-              <span className="font-semibold text-foreground">14-day extended trial</span>.
+              <span className="font-semibold text-foreground">14 day extended trial</span>.
             </p>
           </div>
 
@@ -284,7 +286,7 @@ const Referrals = () => {
               <Gift className="mx-auto mb-3 h-8 w-8 text-muted-foreground/40" />
               <p className="text-sm text-muted-foreground">No referrals yet.</p>
               <p className="mx-auto mt-1 max-w-sm text-xs text-muted-foreground">
-                Share your link above — every friend who signs up and upgrades earns you R{REFERRER_REWARD}.
+                Share your link above. Every friend who signs up and upgrades earns you R{REFERRER_REWARD}.
               </p>
               {code && (
                 <Button variant="gradient" size="sm" className="mt-4 gap-2" onClick={copyLink}>
@@ -306,7 +308,7 @@ const Referrals = () => {
                     <div className="mt-1.5 flex items-center justify-between text-xs text-muted-foreground">
                       <span>{new Date(r.signed_up_at).toLocaleDateString()}</span>
                       <span className="font-medium text-foreground">
-                        {r.status === "converted" ? `+R${Number(r.credit_amount).toFixed(0)}` : "—"}
+                        {r.status === "converted" ? `+R${Number(r.credit_amount).toFixed(0)}` : ""}
                       </span>
                     </div>
                   </Card>
@@ -341,7 +343,7 @@ const Referrals = () => {
                           {new Date(r.signed_up_at).toLocaleDateString()}
                         </TableCell>
                         <TableCell className="py-3 text-right text-sm font-medium">
-                          {r.status === "converted" ? `+R${Number(r.credit_amount).toFixed(0)}` : "—"}
+                          {r.status === "converted" ? `+R${Number(r.credit_amount).toFixed(0)}` : ""}
                         </TableCell>
                       </motion.tr>
                     ))}

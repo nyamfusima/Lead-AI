@@ -35,7 +35,10 @@ const Login = () => {
   });
   const showReferralOffer = attribution?.kind === "referral";
 
-  const [mode, setMode] = useState<Mode>(() => (attribution ? "signup" : "signin"));
+  // ?signup=1 (from the "Sign up" nav button) opens the sign-up form directly.
+  const signupIntent = searchParams.get("signup") !== null;
+
+  const [mode, setMode] = useState<Mode>(() => (attribution || signupIntent ? "signup" : "signin"));
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -144,7 +147,7 @@ const Login = () => {
               </span>
               <div className="text-xs leading-relaxed">
                 <p className="font-semibold text-foreground">
-                  You're getting {REFERRED_DISCOUNT}% off + a {REFERRED_TRIAL_DAYS}-day extended trial
+                  You're getting {REFERRED_DISCOUNT}% off + a {REFERRED_TRIAL_DAYS} day extended trial
                 </p>
                 <p className="text-muted-foreground">
                   Create your account to lock in your invite reward.

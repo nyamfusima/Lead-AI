@@ -158,8 +158,8 @@ const WhatsAppModal = ({ open, onOpenChange, lead, onGenerated }: WhatsAppModalP
 
             {!number && (
               <p className="text-xs text-muted-foreground">
-                No international phone number on file for this lead, so the direct WhatsApp link is disabled — copy the
-                message and paste it into WhatsApp manually. Re-run the search to refresh phone data.
+                No international phone number on file for this lead, so the direct WhatsApp link is disabled. Copy the
+                message and paste it into WhatsApp manually. Run the search again to refresh phone data.
               </p>
             )}
           </div>
