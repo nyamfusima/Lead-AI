@@ -15,11 +15,17 @@ export interface Attribution {
 
 const SRC_COOKIE = "ar_src"; // "{kind}:{code}" — first touch, never overwritten
 const VID_COOKIE = "ar_vid"; // stable anonymous visitor id
-const COOKIE_DAYS = 90; // attribution window (matches the affiliate spec)
+export const COOKIE_DAYS = 90; // attribution window (matches the affiliate spec)
+
+/** Build a persistent (not session) cookie string. Pure — exported for tests. */
+export function serializeCookie(name: string, value: string, days: number): string {
+  const maxAge = Math.floor(days * 86400);
+  const expires = new Date(Date.now() + days * 864e5).toUTCString();
+  return `${name}=${encodeURIComponent(value)}; Max-Age=${maxAge}; Expires=${expires}; path=/; SameSite=Lax`;
+}
 
 function setCookie(name: string, value: string, days: number) {
-  const expires = new Date(Date.now() + days * 864e5).toUTCString();
-  document.cookie = `${name}=${encodeURIComponent(value)}; expires=${expires}; path=/; SameSite=Lax`;
+  document.cookie = serializeCookie(name, value, days);
 }
 
 function getCookie(name: string): string | null {
