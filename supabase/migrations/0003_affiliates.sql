@@ -430,6 +430,10 @@ alter table public.affiliate_commissions enable row level security;
 -- ─────────────────────────────────────────────────────────────
 -- 15. Grants
 -- ─────────────────────────────────────────────────────────────
+-- The admin page reads its own profile row (is_admin) directly; RLS keeps it
+-- to the current user. Affiliate tables are reached only via the RPCs below.
+grant select on public.profiles to authenticated;
+
 grant execute on function public.apply_affiliate(text, text, text, text, text)         to anon, authenticated;
 grant execute on function public.track_affiliate_click(text, text, text, text)          to anon, authenticated;
 grant execute on function public.affiliate_dashboard(uuid)                              to anon, authenticated;

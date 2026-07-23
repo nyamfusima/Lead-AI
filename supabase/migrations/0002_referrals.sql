@@ -311,8 +311,15 @@ create policy referral_credits_select_own on public.referral_credits
   for select using (auth.uid() = user_id);
 
 -- ─────────────────────────────────────────────────────────────
--- 13. Grants — expose only the safe RPCs.
+-- 13. Grants
 -- ─────────────────────────────────────────────────────────────
+-- Table privileges for the rows the client reads directly. RLS still limits
+-- them to the owner's own rows; all writes go through SECURITY DEFINER fns.
+grant select on public.referral_codes   to authenticated;
+grant select on public.referrals        to authenticated;
+grant select on public.referral_credits to authenticated;
+
+-- Safe RPCs only.
 grant execute on function public.track_referral_click(text, text, text, text) to anon, authenticated;
 grant execute on function public.attribute_referral(text)                     to authenticated;
 grant execute on function public.get_referral_stats()                         to authenticated;
