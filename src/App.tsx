@@ -8,6 +8,7 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import Index from "./pages/Index";
 import Dashboard from "./pages/Dashboard";
 import Login from "./pages/Login";
+import AuthCallback from "./pages/AuthCallback";
 import Referrals from "./pages/Referrals";
 import RefLanding from "./pages/RefLanding";
 import Affiliates from "./pages/Affiliates";
@@ -28,6 +29,7 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/login" element={<Login />} />
+            <Route path="/auth/callback" element={<AuthCallback />} />
             <Route path="/ref/:code" element={<RefLanding />} />
             <Route path="/a/:code" element={<AffiliateLanding />} />
             <Route path="/affiliates" element={<Affiliates />} />

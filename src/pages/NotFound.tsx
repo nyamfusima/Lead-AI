@@ -1,15 +1,21 @@
-import { useLocation, Link } from "react-router-dom";
+import { useLocation, Link, Navigate } from "react-router-dom";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Glow } from "@/components/ui/glow";
+import { useAuth } from "@/contexts/AuthContext";
 import { ArrowLeft, Bot } from "lucide-react";
 
 const NotFound = () => {
   const location = useLocation();
+  const { session, loading } = useAuth();
 
   useEffect(() => {
     console.error("404 Error: User attempted to access non-existent route:", location.pathname);
   }, [location.pathname]);
+
+  // Self-heal: a signed-in user who lands here — e.g. a post-login redirect
+  // that resolved to a non-route — is sent to their dashboard, not a dead end.
+  if (!loading && session) return <Navigate to="/dashboard" replace />;
 
   return (
     <div
