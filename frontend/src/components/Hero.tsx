@@ -127,7 +127,7 @@ const Hero = () => {
         </header>
 
         {/* ── Hero Section ──────────────────────────────────── */}
-        <section className="relative mx-auto max-w-6xl px-6 py-24 md:py-32">
+        <section className="relative mx-auto max-w-6xl px-5 py-14 sm:px-6 md:py-32">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -143,7 +143,7 @@ const Hero = () => {
                 </span>
               </div>
 
-              <h1 className="text-5xl font-bold tracking-tight text-foreground sm:text-6xl lg:text-7xl leading-tight">
+              <h1 className="text-4xl font-bold leading-[1.08] tracking-tight text-foreground sm:text-6xl lg:text-7xl">
                 Find better clients.
                 <br />
                 <span className="text-brand-gradient">
@@ -151,7 +151,7 @@ const Hero = () => {
                 </span>
               </h1>
 
-              <p className="max-w-2xl text-lg text-foreground/70">
+              <p className="max-w-2xl text-base text-foreground/70 sm:text-lg">
                 Discover businesses, uncover opportunities and create personalised pitches without spending hours researching potential clients.
               </p>
             </div>
@@ -160,21 +160,21 @@ const Hero = () => {
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
               <Button
                 size="lg"
-                className="font-semibold"
+                className="w-full font-semibold sm:w-auto"
                 onClick={scrollToSearch}
               >
                 Start searching free
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
-              <Link to="/dashboard">
-                <Button size="lg" variant="outline">
+              <Link to="/dashboard" className="w-full sm:w-auto">
+                <Button size="lg" variant="outline" className="w-full">
                   Open dashboard
                 </Button>
               </Link>
             </div>
 
             {/* Stats */}
-            <div className="grid grid-cols-2 gap-6 sm:grid-cols-4 pt-8 md:pt-12">
+            <div className="grid grid-cols-2 gap-x-6 gap-y-5 pt-4 sm:grid-cols-4 md:pt-12">
               {stats.map((stat) => (
                 <motion.div
                   key={stat.label}
@@ -183,7 +183,7 @@ const Hero = () => {
                   transition={{ duration: 0.5 }}
                   className="space-y-2"
                 >
-                  <p className="text-2xl font-bold text-foreground sm:text-3xl">
+                  <p className="text-lg font-bold leading-tight text-foreground sm:text-3xl">
                     {stat.value}
                   </p>
                   <p className="text-xs text-foreground/60">{stat.label}</p>

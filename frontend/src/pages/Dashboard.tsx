@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { Logo } from "@/components/brand/Logo";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -285,7 +286,7 @@ const Dashboard = () => {
           </span>
         </header>
 
-        <main className="mx-auto w-full min-w-0 max-w-[1400px] flex-1 px-4 py-6 sm:px-6 lg:py-8">
+        <main className="mx-auto w-full min-w-0 max-w-[1400px] flex-1 px-4 pb-28 pt-6 sm:px-6 lg:py-8">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={view}
@@ -298,6 +299,52 @@ const Dashboard = () => {
             </motion.div>
           </AnimatePresence>
         </main>
+
+        {/* Mobile / tablet bottom tab bar: thumb-reachable navigation */}
+        <nav
+          aria-label="Primary"
+          className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
+        >
+          <ul className="mx-auto grid max-w-lg grid-cols-5">
+            {NAV.slice(0, 4).map((n) => {
+              const on = view === n.id;
+              return (
+                <li key={n.id}>
+                  <button
+                    type="button"
+                    onClick={() => go(n.id)}
+                    aria-current={on ? "page" : undefined}
+                    className={cn(
+                      "relative flex h-16 w-full flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors",
+                      on ? "text-primary" : "text-muted-foreground active:text-foreground",
+                    )}
+                  >
+                    {on && <motion.span layoutId="tabbar-active" className="absolute inset-x-4 top-0 h-0.5 rounded-full bg-primary" />}
+                    <n.icon className="h-5 w-5" />
+                    <span className="max-w-full truncate px-1">{n.label.replace("Find Leads", "Find")}</span>
+                    {n.id === "prospects" && counts.prospects ? (
+                      <span className="absolute right-[22%] top-2 min-w-4 rounded-full bg-primary px-1 text-[10px] leading-4 text-primary-foreground tabular">{counts.prospects}</span>
+                    ) : null}
+                  </button>
+                </li>
+              );
+            })}
+            <li>
+              <button
+                type="button"
+                onClick={() => setMobileNav(true)}
+                className={cn(
+                  "flex h-16 w-full flex-col items-center justify-center gap-1 text-[11px] font-medium text-muted-foreground active:text-foreground",
+                  !NAV.slice(0, 4).some((n) => n.id === view) && "text-primary",
+                )}
+                aria-label="More pages"
+              >
+                <Menu className="h-5 w-5" />
+                <span>More</span>
+              </button>
+            </li>
+          </ul>
+        </nav>
       </div>
 
       {/* Command palette */}

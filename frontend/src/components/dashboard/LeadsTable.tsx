@@ -288,12 +288,13 @@ export function LeadsTable({ leads, isSaved, onSave, onExportCSV, onExportSheets
                       )}
                     </div>
                   </div>
-                  <div className="mt-3 grid grid-cols-4 gap-1.5 border-t pt-3">
-                    <Button size="sm" variant="outline" className="h-9 px-0" onClick={() => onReviews(lead)} aria-label="Negative reviews"><Frown className="h-4 w-4" /></Button>
-                    <Button size="sm" variant="outline" className="h-9 px-0" onClick={() => onWhatsApp(lead)} aria-label="WhatsApp message"><MessageCircle className="h-4 w-4" /></Button>
-                    <Button size="sm" variant="outline" className="h-9 px-0" onClick={() => onScript(lead)} aria-label="Cold-call script"><Phone className="h-4 w-4" /></Button>
-                    <Button size="sm" variant={saved ? "secondary" : "default"} className="h-9 px-0" onClick={() => !saved && onSave([lead])} aria-label={saved ? "Saved" : "Save"}>
+                  <div className="mt-3 grid grid-cols-4 gap-1.5 border-t pt-3 [&>button]:h-auto [&>button]:flex-col [&>button]:gap-1 [&>button]:py-2 [&>button]:text-[11px]">
+                    <Button size="sm" variant="outline" className="h-9 px-0" onClick={() => onReviews(lead)} ><Frown className="h-4 w-4" />Reviews</Button>
+                    <Button size="sm" variant="outline" className="h-9 px-0" onClick={() => onWhatsApp(lead)} ><MessageCircle className="h-4 w-4" />WhatsApp</Button>
+                    <Button size="sm" variant="outline" className="h-9 px-0" onClick={() => onScript(lead)} ><Phone className="h-4 w-4" />Script</Button>
+                    <Button size="sm" variant={saved ? "secondary" : "default"} className="h-9 px-0" onClick={() => !saved && onSave([lead])} >
                       {saved ? <BookmarkCheck className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
+                      {saved ? "Saved" : "Save"}
                     </Button>
                   </div>
                 </li>

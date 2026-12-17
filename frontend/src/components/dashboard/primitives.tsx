@@ -79,7 +79,7 @@ export function StatCard({
     >
       {primary && <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-white/10" />}
       <div className="flex items-center justify-between gap-2">
-        <p className={cn("truncate text-xs font-medium sm:text-sm", primary ? "text-white/80" : "text-muted-foreground")}>{label}</p>
+        <p className={cn("text-xs font-medium leading-snug sm:text-sm", primary ? "text-white/80" : "text-muted-foreground")}>{label}</p>
         <span className={cn("grid h-8 w-8 shrink-0 place-content-center rounded-lg", primary ? "bg-white/15" : "bg-primary-soft text-primary")}>
           <Icon className="h-4 w-4" />
         </span>
@@ -100,7 +100,7 @@ export function StatCard({
             {delta.value}
           </span>
         )}
-        <span className="truncate">{delta && delta.value !== 0 ? delta.label : hint}</span>
+        <span className="line-clamp-2 leading-snug">{delta && delta.value !== 0 ? delta.label : hint}</span>
       </div>
     </motion.div>
   );
