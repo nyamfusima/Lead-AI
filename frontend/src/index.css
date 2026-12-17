@@ -1,0 +1,197 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─────────────────────────────────────────────────────────────────────────
+   AutoReach design tokens. All colours are HSL triplets.
+   Brand colours come from the AutoReach logo:
+     primary  #1677FF  (mark / "Reach")
+     indigo   #2323FA  (mark gradient end)
+     charcoal #101828  ("Auto" wordmark, body text)
+   ───────────────────────────────────────────────────────────────────────── */
+@layer base {
+  :root {
+    --background: 216 45% 98%;        /* #F7F9FC */
+    --foreground: 221 43% 11%;        /* #101828 */
+
+    --card: 0 0% 100%;
+    --card-foreground: 221 43% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 221 43% 11%;
+
+    --primary: 215 100% 54%;          /* #1677FF */
+    --primary-foreground: 0 0% 100%;
+    --primary-soft: 214 100% 96%;     /* #EAF2FF tinted surfaces */
+
+    --secondary: 220 20% 96%;
+    --secondary-foreground: 221 43% 11%;
+
+    --muted: 220 20% 96%;
+    --muted-foreground: 221 13% 46%;  /* #667085 */
+
+    --accent: 214 100% 96%;
+    --accent-foreground: 215 100% 42%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 152 60% 36%;
+    --success-foreground: 0 0% 100%;
+    --warning: 35 92% 42%;
+    --warning-foreground: 0 0% 100%;
+
+    --border: 220 17% 93%;            /* #EAECF0 */
+    --input: 220 16% 88%;
+    --ring: 215 100% 54%;
+
+    --radius: 0.625rem;
+
+    --brand: 215 100% 54%;
+    --brand-foreground: 213 100% 62%;
+    --brand-indigo: 240 95% 56%;      /* #2323FA */
+
+    /* chart palette (blue family, validated for adjacency) */
+    --chart-1: 215 100% 54%;
+    --chart-2: 240 85% 62%;
+    --chart-3: 199 89% 48%;
+    --chart-4: 152 60% 40%;
+    --chart-5: 35 92% 50%;
+
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 221 20% 30%;
+    --sidebar-primary: 215 100% 54%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 214 100% 96%;
+    --sidebar-accent-foreground: 215 100% 42%;
+    --sidebar-border: 220 17% 93%;
+    --sidebar-ring: 215 100% 54%;
+
+    --shadow-xs: 0 1px 2px rgb(16 24 40 / 0.05);
+    --shadow-sm: 0 1px 3px rgb(16 24 40 / 0.06), 0 1px 2px rgb(16 24 40 / 0.04);
+    --shadow-md: 0 4px 12px -2px rgb(16 24 40 / 0.08), 0 2px 4px -2px rgb(16 24 40 / 0.04);
+    --shadow-lg: 0 16px 32px -8px rgb(16 24 40 / 0.12), 0 4px 8px -4px rgb(16 24 40 / 0.04);
+  }
+
+  .dark {
+    --background: 222 47% 7%;
+    --foreground: 210 40% 98%;
+    --card: 222 40% 10%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222 40% 10%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 213 100% 60%;
+    --primary-foreground: 0 0% 100%;
+    --primary-soft: 215 60% 16%;
+    --secondary: 222 30% 16%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 222 30% 16%;
+    --muted-foreground: 217 15% 65%;
+    --accent: 215 60% 16%;
+    --accent-foreground: 213 100% 72%;
+    --destructive: 0 72% 55%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 152 55% 45%;
+    --success-foreground: 0 0% 100%;
+    --warning: 35 92% 55%;
+    --warning-foreground: 0 0% 100%;
+    --border: 222 25% 18%;
+    --input: 222 25% 22%;
+    --ring: 213 100% 60%;
+    --brand: 213 100% 60%;
+    --brand-foreground: 215 100% 54%;
+    --sidebar-background: 222 40% 9%;
+    --sidebar-foreground: 217 15% 75%;
+    --sidebar-primary: 213 100% 60%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 215 60% 16%;
+    --sidebar-accent-foreground: 213 100% 72%;
+    --sidebar-border: 222 25% 18%;
+    --sidebar-ring: 213 100% 60%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  /* Tabular numbers wherever metrics are displayed */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: none;
+  }
+
+  ::selection {
+    background: hsl(var(--primary) / 0.18);
+  }
+}
+
+@layer components {
+  /* Eyebrow label above section headings */
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.08em] text-primary;
+  }
+
+  /* Standard surface used by dashboard panels */
+  .panel {
+    @apply rounded-xl border bg-card shadow-xs;
+  }
+}
+
+@layer utilities {
+  .text-gradient {
+    @apply bg-gradient-to-b from-foreground via-foreground/90 to-muted-foreground bg-clip-text text-transparent;
+  }
+
+  .text-brand-gradient {
+    @apply bg-gradient-to-r from-primary to-[hsl(var(--brand-indigo))] bg-clip-text text-transparent;
+  }
+
+  .bg-noise {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  }
+
+  /* Faint grid used behind light hero sections */
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, hsl(var(--foreground) / 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(var(--foreground) / 0.04) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+
+  /* Radial fade mask so a background fades out toward the edges */
+  .mask-radial-faded {
+    -webkit-mask-image: radial-gradient(ellipse 60% 50% at 50% 0%, #000 50%, transparent 100%);
+    mask-image: radial-gradient(ellipse 60% 50% at 50% 0%, #000 50%, transparent 100%);
+  }
+
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--border)) transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

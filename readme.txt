@@ -56,6 +56,7 @@ Setup Instructions:
    cd <YOUR_PROJECT_NAME>
 
 2. Install dependencies:
+   cd frontend
    npm install
 
 3. Configure Google OAuth:
@@ -72,6 +73,7 @@ Setup Instructions:
    d. API key is stored securely in Lovable Cloud secrets
 
 5. Run locally:
+   cd frontend
    npm run dev
 
 Google Authentication Setup:

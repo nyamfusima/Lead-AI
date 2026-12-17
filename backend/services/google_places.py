@@ -1,7 +1,7 @@
 import os
 import asyncio
 import logging
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any, Optional, Tuple
 import httpx
 
 from .email_scraper import scrape_emails_bulk
@@ -28,30 +28,93 @@ def _query_variations(industry: str, location: str) -> List[str]:
     ]
 
 
-async def _single_text_search(client: httpx.AsyncClient, query: str) -> List[Dict[str, Any]]:
+class PlacesError(RuntimeError):
+    """An upstream Google Places failure.
+
+    Subclasses RuntimeError so existing `except RuntimeError` handlers keep
+    working. `kind` is one of: "rate_limited", "denied", "timeout",
+    "invalid_request", "upstream".
+    """
+
+    def __init__(self, kind: str, message: str):
+        super().__init__(message)
+        self.kind = kind
+
+
+# Google returns HTTP 200 with the error in the body's `status` field, so it
+# must be checked explicitly — otherwise an API failure (bad key, exhausted
+# quota) silently looks like "no businesses found".
+_OK_STATUSES = {"OK", "ZERO_RESULTS"}
+_STATUS_KIND = {
+    "OVER_QUERY_LIMIT": "rate_limited",
+    "REQUEST_DENIED": "denied",
+    "INVALID_REQUEST": "invalid_request",
+}
+_KIND_PRIORITY = ("denied", "rate_limited", "timeout", "invalid_request", "upstream")
+
+# Cap concurrent Place Details calls. Firing all ~40 at once invites upstream
+# throttling and makes the serverless function's 60s budget less predictable.
+DETAILS_CONCURRENCY = 10
+
+
+async def _single_text_search(
+    client: httpx.AsyncClient, query: str
+) -> Tuple[List[Dict[str, Any]], Optional[PlacesError]]:
+    """Run one Text Search. Returns (results, error); never raises."""
     try:
         resp = await client.get(TEXTSEARCH_URL, params={"query": query, "key": API_KEY})
-        if resp.status_code != 200:
-            logger.warning("TextSearch failed for %r: %s", query, resp.status_code)
-            return []
-        return resp.json().get("results", []) or []
+    except httpx.TimeoutException:
+        logger.warning("TextSearch timeout for %r", query)
+        return [], PlacesError("timeout", "Google Places did not respond in time.")
     except Exception as e:
         logger.warning("TextSearch exception for %r: %s", query, e)
-        return []
+        return [], PlacesError("upstream", "Could not reach Google Places.")
+
+    if resp.status_code == 429:
+        return [], PlacesError("rate_limited", "Google Places rate limit reached.")
+    if resp.status_code != 200:
+        logger.warning("TextSearch failed for %r: %s", query, resp.status_code)
+        return [], PlacesError("upstream", f"Google Places returned HTTP {resp.status_code}.")
+
+    try:
+        body = resp.json()
+    except ValueError:
+        return [], PlacesError("upstream", "Google Places returned an unreadable response.")
+
+    status = body.get("status", "OK")
+    if status not in _OK_STATUSES:
+        logger.warning("TextSearch status %s for %r: %s", status, query, body.get("error_message"))
+        return [], PlacesError(_STATUS_KIND.get(status, "upstream"), f"Google Places request failed ({status}).")
+    return body.get("results", []) or [], None
 
 
-async def text_search(industry: str, location: str, limit: int = 40) -> List[Dict[str, Any]]:
-    """Fetch up to `limit` unique businesses by merging parallel query variations."""
+async def text_search_with_meta(
+    industry: str, location: str, limit: int = 40
+) -> Tuple[List[Dict[str, Any]], List[str]]:
+    """Fetch up to `limit` unique businesses by merging parallel query variations.
+
+    Returns (results, warnings). Raises PlacesError when EVERY query failed, so
+    an upstream outage is never reported as a successful empty search. When only
+    some queries failed, the merged results come back with a warning.
+    """
     if not API_KEY:
         raise RuntimeError("GOOGLE_PLACES_API_KEY environment variable is not set")
 
     queries = _query_variations(industry, location)
     async with httpx.AsyncClient(timeout=20.0) as client:
-        result_lists = await asyncio.gather(*[_single_text_search(client, q) for q in queries])
+        outcomes = await asyncio.gather(*[_single_text_search(client, q) for q in queries])
+
+    errors = [err for _, err in outcomes if err is not None]
+    if errors and len(errors) == len(outcomes):
+        raise min(errors, key=lambda e: _KIND_PRIORITY.index(e.kind))
+
+    warnings: List[str] = []
+    if errors:
+        warnings.append(f"{len(errors)} of {len(outcomes)} search queries failed; results may be incomplete.")
 
     seen: set = set()
     merged: List[Dict[str, Any]] = []
-    for lst in result_lists:
+    for lst, _ in outcomes:
         for r in lst:
             pid = r.get("place_id")
             if not pid or pid in seen:
@@ -59,8 +122,14 @@ async def text_search(industry: str, location: str, limit: int = 40) -> List[Dic
             seen.add(pid)
             merged.append(r)
             if len(merged) >= limit:
-                return merged
-    return merged
+                return merged, warnings
+    return merged, warnings
+
+
+async def text_search(industry: str, location: str, limit: int = 40) -> List[Dict[str, Any]]:
+    """Backwards-compatible wrapper returning only the results."""
+    results, _ = await text_search_with_meta(industry, location, limit=limit)
+    return results
 
 
 async def place_details(client: httpx.AsyncClient, place_id: str) -> Dict[str, Any]:
@@ -124,19 +193,36 @@ async def fetch_reviews(place_id: str) -> List[Dict[str, Any]]:
     return result.get("reviews", []) or []
 
 
-async def search_businesses(industry: str, location: str, limit: int = 40) -> List[Dict[str, Any]]:
-    text_results = await text_search(industry, location, limit=limit)
+async def _capped_details(
+    client: httpx.AsyncClient, sem: asyncio.Semaphore, place_id: Optional[str]
+) -> Optional[Dict[str, Any]]:
+    """Place Details under the concurrency cap. Returns None when the lookup failed."""
+    if not place_id:
+        return {}
+    async with sem:
+        details = await place_details(client, place_id)
+    return details or None
 
-    # Fetch all place details concurrently
+
+async def search_businesses_with_meta(
+    industry: str, location: str, limit: int = 40
+) -> Tuple[List[Dict[str, Any]], List[str]]:
+    """Search + enrich. Returns (businesses, warnings); raises PlacesError on total failure."""
+    text_results, warnings = await text_search_with_meta(industry, location, limit=limit)
+
+    sem = asyncio.Semaphore(DETAILS_CONCURRENCY)
     async with httpx.AsyncClient(timeout=15.0) as client:
-        detail_tasks = [
-            place_details(client, r["place_id"]) if r.get("place_id") else asyncio.sleep(0, result={})
-            for r in text_results
-        ]
-        all_details = await asyncio.gather(*detail_tasks)
+        all_details = await asyncio.gather(
+            *[_capped_details(client, sem, r.get("place_id")) for r in text_results]
+        )
+
+    missing = sum(1 for d in all_details if d is None)
+    if missing:
+        warnings.append(f"Contact details could not be loaded for {missing} of {len(text_results)} businesses.")
 
     businesses = []
     for r, details in zip(text_results, all_details):
+        details = details or {}
         businesses.append({
             "place_id": r.get("place_id"),
             "business_name": details.get("name") or r.get("name"),
@@ -156,4 +242,10 @@ async def search_businesses(industry: str, location: str, limit: int = 40) -> Li
     for b, email in zip(businesses, emails):
         b["email"] = email
 
+    return businesses, warnings
+
+
+async def search_businesses(industry: str, location: str, limit: int = 40) -> List[Dict[str, Any]]:
+    """Backwards-compatible wrapper returning only the businesses."""
+    businesses, _ = await search_businesses_with_meta(industry, location, limit=limit)
     return businesses

@@ -28,6 +28,10 @@ class Business(BaseModel):
 class SearchResponse(BaseModel):
     count: int
     results: List[Business]
+    # Additive, backwards-compatible: true when some upstream calls failed and
+    # the results may be incomplete. `warnings` explains what was missed.
+    partial: bool = False
+    warnings: List[str] = Field(default_factory=list)
 
 
 class Review(BaseModel):
